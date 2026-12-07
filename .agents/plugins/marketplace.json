@@ -1,0 +1,20 @@
+{
+  "name": "ekaya-skills",
+  "interface": {
+    "displayName": "Ekaya"
+  },
+  "plugins": [
+    {
+      "name": "ekaya",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ekaya"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

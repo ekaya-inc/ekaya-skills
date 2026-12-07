@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ekaya": {
+      "type": "http",
+      "url": "https://mcp.ekaya.ai/mcp"
+    }
+  }
+}

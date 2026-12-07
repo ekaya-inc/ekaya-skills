@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ekaya-skills",
+  "description": "Ekaya's plugins: skills that build apps on your own data, with the Ekaya connector.",
+  "owner": {
+    "name": "Ekaya Inc.",
+    "url": "https://ekaya.ai"
+  },
+  "plugins": [
+    {
+      "name": "ekaya",
+      "source": "./plugins/ekaya",
+      "description": "Build apps on your own data with Ekaya: a pipeline board, a funnel, retention cohorts, a weekly scorecard and a planning calendar, each with its data model, ready to use and share.",
+      "category": "productivity"
+    }
+  ]
+}

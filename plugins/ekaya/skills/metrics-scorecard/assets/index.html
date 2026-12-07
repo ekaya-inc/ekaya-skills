@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly scorecard</title>
+  <link rel="stylesheet" href="kit/ekaya-kit.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="kit/vendor/echarts.min.js"></script>
+  <script src="kit/ekaya-kit.js"></script>
+  <script>
+    Ekaya.scorecard({
+      mount: "#app",
+      title: "Weekly scorecard",
+      subtitle: "The numbers I check every Monday",
+      periods: 26,
+      currency: "USD",
+      requests: {
+        scorecard: "{{request:scorecard}}",
+        logValues: "{{request:logValues}}",
+        clearValue: "{{request:clearValue}}",
+        addMetric: "{{request:addMetric}}",
+        editMetric: "{{request:editMetric}}",
+        archiveMetric: "{{request:archiveMetric}}"
+      }
+    });
+  </script>
+</body>
+</html>

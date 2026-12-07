@@ -1,0 +1,5 @@
+{
+  "skill": "kanban-board",
+  "tokens": { "board_key": "investors", "board_name": "Investor pipeline" },
+  "load": "investors.mjs"
+}

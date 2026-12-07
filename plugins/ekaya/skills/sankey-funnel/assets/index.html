@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acquisition funnel</title>
+  <link rel="stylesheet" href="kit/ekaya-kit.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="kit/vendor/echarts.min.js"></script>
+  <script src="kit/ekaya-kit.js"></script>
+  <script>
+    Ekaya.flow({
+      mount: "#app",
+      title: "Acquisition funnel",
+      subtitle: "Where customers come from, and where people drop off on the way",
+      noun: { one: "person", many: "people" },
+      outcome: { one: "customer", many: "customers" },
+      currency: "USD",
+      range: "all",
+      requests: {
+        flows: "{{request:flows}}"
+      }
+    });
+  </script>
+</body>
+</html>

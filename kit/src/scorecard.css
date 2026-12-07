@@ -1,0 +1,136 @@
+/* Ekaya Kit: Scorecard. The tiles are the page: one number each, large, with its change, its target and its
+   last twelve periods. Everything around them is quiet. */
+
+/* The period being shown, and stepping back through earlier ones. */
+.ek-sc-bar { margin-bottom: 14px; }
+.ek-sc-period { display: flex; align-items: center; gap: 4px; margin-left: -8px; }
+.ek-sc-period-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; padding: 0 4px; }
+.ek-sc-period-name strong { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.005em; white-space: nowrap; }
+.ek-sc-period-name span { color: var(--ek-muted); font-size: 0.875rem; white-space: nowrap; }
+.ek-sc-tally { color: var(--ek-muted); font-size: 0.875rem; }
+
+/* ---------- Tiles ---------- */
+
+.ek-sc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ek-sc-tile {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: 16px 18px 12px; border-radius: var(--ek-r-panel);
+  background: var(--ek-surface); border: 1px solid var(--ek-line-soft);
+}
+.ek-sc-tile:hover { border-color: color-mix(in oklab, var(--ek-muted) 45%, var(--ek-line)); }
+.ek-sc-tile-head { display: flex; align-items: baseline; gap: 10px; }
+.ek-sc-tile-head h2 { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.35; }
+/* The metric's name is the tile's button; it reaches to the edges of the tile, so the whole tile opens the history. */
+.ek-sc-open { border: 0; padding: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ek-sc-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--ek-r-panel); }
+.ek-sc-open:focus-visible { outline: none; }
+.ek-sc-open:focus-visible::after { outline: 2px solid var(--ek-accent); outline-offset: 2px; }
+.ek-sc-hint { flex: none; color: var(--ek-muted); font-size: 0.75rem; white-space: nowrap; }
+
+/* A large standalone number takes proportional figures, in the same sans as everything else. */
+.ek-sc-value { margin-top: 8px; font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.022em; overflow-wrap: anywhere; }
+.ek-sc-value--none { color: var(--ek-muted); font-size: 1.25rem; font-weight: 600; line-height: 1.84; letter-spacing: -0.01em; }
+.ek-sc-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 28px; margin-top: 2px; font-size: 0.8125rem; }
+.ek-sc-delta .ek-icon { width: 13px; height: 13px; }
+.ek-sc-log { position: relative; margin-left: auto; }
+
+/* Target: a thin meter whose mark is the target, and the standing in words. */
+.ek-sc-target { margin-top: 12px; }
+.ek-sc-meter { position: relative; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--ek-sc-tone) 20%, var(--ek-surface)); }
+.ek-sc-meter i { position: absolute; inset: 0 auto 0 0; width: var(--ek-sc-fill, 0%); border-radius: 2px; background: var(--ek-sc-tone); }
+.ek-sc-meter b { position: absolute; left: var(--ek-sc-mark, 80%); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--ek-ink); outline: 2px solid var(--ek-surface); }
+.ek-sc-meter--good { --ek-sc-tone: var(--ek-good); }
+.ek-sc-meter--bad { --ek-sc-tone: var(--ek-danger); }
+.ek-sc-meter--idle { --ek-sc-tone: var(--ek-neutral); }
+.ek-sc-target-words { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 8px; font-size: 0.8125rem; }
+.ek-sc-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
+.ek-sc-status .ek-icon { width: 13px; height: 13px; }
+.ek-sc-status--good { color: var(--ek-good); }
+.ek-sc-status--bad { color: var(--ek-danger); }
+
+/* Sparkline: a quiet line that fills what is left of the tile, the period shown marked in the accent. */
+.ek-sc-spark { flex: 1; display: flex; min-height: 64px; margin-top: 14px; padding: 6px 6px 4px; }
+.ek-sc-plot { position: relative; flex: 1; }
+.ek-sc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ek-sc-plot path { fill: none; stroke: var(--ek-context); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ek-sc-dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--ek-context); }
+.ek-sc-dot--now, .ek-sc-dot--probe { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; outline: 2px solid var(--ek-surface); }
+.ek-sc-dot--now { background: var(--ek-accent); }
+.ek-sc-dot--probe { background: var(--ek-ink); }
+.ek-sc-tile .ek-tip-row { align-items: flex-start; }
+
+/* ---------- Table: the plain-data twin ---------- */
+
+.ek-sc-table .ek-table { border-collapse: separate; border-spacing: 0; }
+.ek-sc-table .ek-table th:first-child, .ek-sc-table .ek-table td:first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--ek-surface); border-right: 1px solid var(--ek-line-soft);
+}
+.ek-sc-table .ek-table th:first-child { z-index: 2; }
+.ek-sc-table .ek-table th:last-child { color: var(--ek-ink); font-weight: 650; }
+.ek-sc-table .ek-table td:last-child { font-weight: 650; }
+.ek-sc-rowname { display: grid; min-width: 150px; }
+.ek-sc-rowname strong { font-weight: 600; }
+.ek-sc-rowname small { color: var(--ek-muted); font-size: 0.75rem; white-space: nowrap; }
+.ek-sc-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
+/* The only color in a cell: filled when the target was met, hollow when it was missed. */
+.ek-sc-mark { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.ek-sc-mark--good { background: var(--ek-good); }
+.ek-sc-mark--bad { border: 1.5px solid var(--ek-danger); }
+.ek-sc-key { margin-top: 10px; }
+
+/* ---------- A metric's history ---------- */
+
+.ek-sc-drawer { width: min(560px, 100vw); }
+.ek-sc-now .ek-sc-value { margin-top: 0; }
+.ek-sc-drawer .ek-sc-target { margin: 10px 0 4px; }
+.ek-sc-chart { margin-top: 10px; }
+.ek-sc-section { margin: 20px 0 8px; font-size: 0.9375rem; font-weight: 650; }
+.ek-sc-drawer .ek-table .ek-delta { white-space: nowrap; }
+.ek-sc-drawer .ek-table td:first-child, .ek-sc-drawer .ek-table td.ek-right { white-space: nowrap; }
+.ek-sc-drawer .ek-table td:last-child { overflow-wrap: anywhere; }
+.ek-sc-form { padding: 12px 12px 10px; border-radius: var(--ek-r-control); background: var(--ek-paper); }
+.ek-sc-form .ek-form-error { min-height: 0; }
+.ek-sc-tipnote { max-width: 220px; white-space: normal; }
+
+/* ---------- Log a period's numbers ---------- */
+
+.ek-sc-logbox[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.ek-sc-loglist { list-style: none; margin: 0; padding: 0; }
+.ek-sc-logrow { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 0 14px; padding: 9px 0; border-top: 1px solid var(--ek-line-soft); }
+.ek-sc-logrow:first-child { border-top: 0; padding-top: 2px; }
+.ek-sc-logrow label { display: grid; min-width: 0; cursor: pointer; }
+.ek-sc-logrow label strong { font-weight: 600; }
+.ek-sc-logrow label small { color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-sc-logrow .ek-input { text-align: right; font-variant-numeric: tabular-nums; }
+.ek-sc-logrow .ek-form-error { grid-column: 1 / -1; min-height: 0; text-align: right; }
+
+/* ---------- No metrics yet ---------- */
+
+.ek-sc-start { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; }
+.ek-sc-start > strong { font-size: 1.0625rem; font-weight: 650; }
+.ek-sc-start > p { max-width: 52ch; color: var(--ek-muted); }
+.ek-sc-start ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(680px, 100%); margin: 12px 0 10px; padding: 0; }
+.ek-sc-starter {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; height: 100%; padding: 12px 14px; text-align: left;
+  border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); background: var(--ek-surface);
+}
+button.ek-sc-starter { cursor: pointer; }
+button.ek-sc-starter:hover { border-color: var(--ek-line); }
+.ek-sc-starter .ek-icon { margin-top: 3px; color: var(--ek-accent); }
+.ek-sc-starter span { display: grid; }
+.ek-sc-starter strong { font-weight: 600; }
+.ek-sc-starter small { color: var(--ek-muted); font-size: 0.8125rem; }
+
+@media (max-width: 1080px) {
+  .ek-sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ek-sc-grid, .ek-sc-start ul { grid-template-columns: minmax(0, 1fr); }
+  .ek-sc .ek-sync, .ek-sc-add span { display: none; }
+  .ek-sc-add { width: 34px; padding: 0; }
+  .ek-sc-tally { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ek-sc-tile, .ek-sc-starter { transition: border-color 120ms ease; }
+}

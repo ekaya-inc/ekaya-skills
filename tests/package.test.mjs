@@ -121,6 +121,15 @@ test("package: the skill table names skills that exist", () => {
   for (const name of named) assert.ok(skills.includes(name), `building-apps names ${name}, which exists`);
 });
 
+test("package: the first publication uses the Application from step 2", () => {
+  const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
+  const publish = body.split(/^\d+\. /m).find((step) => /^Publish\b/i.test(step));
+  assert.ok(publish, "building-apps has a publish step");
+  assert.match(publish, /\b(?:first|initial)\s+publication\b/i);
+  assert.match(publish, /\bstep\s+2\b/i);
+  assert.match(publish, /\bapplication_id\b/);
+});
+
 test("package: the plugin folder holds only what every directory accepts", () => {
   const allowedBinary = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".woff2"]);
   const files = walk(plugin);

@@ -45,12 +45,10 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
    `[[name]]` with the value for this instance, pass `parameters` and `max_affected_rows` as given, tag each with the
    file's tags, and keep each returned id.
 6. Page: copy the pattern's `index.html`, change the words to the person's, put each Request id where the page
-   says `{{request:<key>}}`, and the kit's path from `references/kit-files.md` where it says `{{kit}}`.
-7. Kit: stage the kit files into the app (`references/kit-files.md`).
-8. Publish: read `describe_hosted_app_publishing` once, then `publish_app_version` with the page, `application_id` on
-   the first publication, every Request id in `requests`, and `strict_recording: true`. Check each kit file's
-   `sha256` in the answer against `references/kit-files.md`.
-9. Give the person the app's address. Sharing it is their decision: offer `set_app_access` and explain what the Role
+   says `{{request:<key>}}`, and put the kit base from `references/kit.md` where it says `{{kit}}`.
+7. Publish: read `describe_hosted_app_publishing`, then use `publish_app_version` with the page and every Request id.
+   Enable strict recording and follow the tool's instructions for the first publication.
+8. Give the person the app's address. Sharing it is their decision: offer `set_app_access` and explain what the Role
    will be able to read and change.
 
 ## Rules every app keeps
@@ -69,8 +67,7 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 
 ## The page
 
-- The kit is the design. Do not restyle it, add a CSS framework, or load anything from another host: the kit's
-  files go into the app, so the people who open it load nothing from outside Ekaya.
+- Use the kit's styles and components for the page. Ekaya serves the kit to every app.
 - Keep the kit's look as it is. Only when the person names a brand color, call
   `Ekaya.theme.accent("#hex", "#hexForDark")` after the kit loads; the accent is the one thing that changes.
 - Text from data goes in with `textContent` (the kit's `h()` does this), never `innerHTML`.
@@ -86,7 +83,7 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 | A `WITH` clause or a second statement in a write | One statement; see `references/platform.md` |
 | Loading data on every tab switch, or polling | One read, then apply changes locally |
 | Seeding sample data into the person's Project | Import their real data, or start empty |
-| A library or font from another host | The kit's files, as `references/kit-files.md` says |
+| A library or font from another host | Use the kit's charts and fonts from `references/kit.md` |
 | A `{{…}}` left in the published page | Fill every one: Request ids, and the kit's path |
 
 `references/platform.md` lists the platform rules behind these. `references/kit.md` documents the kit for pages that

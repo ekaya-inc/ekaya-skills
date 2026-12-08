@@ -1,0 +1,19 @@
+{
+  "name": "ekaya",
+  "displayName": "Ekaya",
+  "version": "0.1.0",
+  "description": "Build apps on your own data with Ekaya: a pipeline board, a funnel, retention cohorts, a weekly scorecard and a planning calendar, each with its data model, ready to use and share.",
+  "author": {
+    "name": "Ekaya Inc.",
+    "url": "https://ekaya.ai"
+  },
+  "homepage": "https://ekaya.ai",
+  "repository": "https://github.com/ekaya-inc/ekaya-skills",
+  "license": "Apache-2.0",
+  "keywords": ["ekaya", "apps", "kanban", "funnel", "retention", "scorecard", "calendar", "dashboard"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://ekaya.ai/docs/",
+  "supportUrl": "https://ekaya.ai/support/",
+  "privacyPolicyUrl": "https://ekaya.ai/cloud/privacy/",
+  "termsOfServiceUrl": "https://ekaya.ai/cloud/terms/"
+}

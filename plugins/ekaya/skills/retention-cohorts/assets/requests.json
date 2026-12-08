@@ -1,0 +1,164 @@
+{
+  "pattern": "cohorts",
+  "tokens": {
+    "group_key": "The group's key: lowercase letters, digits and hyphens, unique in the Project, for example customers",
+    "group_name": "The group's name as people say it, for example Customer retention"
+  },
+  "tags": [
+    "ekaya-cohorts",
+    "group:[[group_key]]"
+  ],
+  "requests": [
+    {
+      "key": "retention",
+      "name": "[[group_name]]: retention by cohort",
+      "description": "The retention triangle for [[group_name]], and everything the app needs in one read: people grouped by the month or week they joined and by segment, and for each period since then how many of them were active. One row per segment, cohort and period, from the joining period (period 0, where everyone counts as active by definition) up to the current period, which is marked is_partial because it is not over yet. Add the rows of every segment together for the whole group. Weeks start on Monday. Periods that have not started are not returned; a period nobody was active in is returned with active 0.",
+      "effect": "read",
+      "sql": "WITH calendar AS (\n  SELECT -g.n AS idx,\n         (date_trunc({{grain}}::text, current_date::timestamp)\n            - g.n * CASE WHEN {{grain}}::text = 'week' THEN interval '1 week' ELSE interval '1 month' END)::date AS period_start,\n         g.n = 0 AS is_current\n  FROM generate_series(0, LEAST(GREATEST({{periods}}::integer, 1), 60)) AS g(n)\n), members AS (\n  SELECT m.member_key, COALESCE(m.segment, '') AS segment, c.idx AS cohort_idx, c.period_start AS cohort_start\n  FROM cohort_members m\n  JOIN calendar c ON c.period_start = date_trunc({{grain}}::text, m.joined_on::timestamp)::date\n  WHERE m.group_key = '[[group_key]]' AND m.joined_on <= current_date\n), sizes AS (\n  SELECT m.segment, m.cohort_idx, m.cohort_start, count(*)::integer AS size\n  FROM members m\n  GROUP BY m.segment, m.cohort_idx, m.cohort_start\n), returned AS (\n  SELECT m.segment, m.cohort_idx, p.idx AS period_idx, count(DISTINCT m.member_key)::integer AS active\n  FROM members m\n  JOIN cohort_activity a ON a.group_key = '[[group_key]]' AND a.member_key = m.member_key\n  JOIN calendar p ON p.period_start = date_trunc({{grain}}::text, a.active_on::timestamp)::date\n  WHERE p.idx > m.cohort_idx AND a.active_on <= current_date\n  GROUP BY m.segment, m.cohort_idx, p.idx\n)\nSELECT NULLIF(s.segment, '') AS segment, s.cohort_start, p.idx - s.cohort_idx AS period, p.period_start, s.size,\n       CASE WHEN p.idx = s.cohort_idx THEN s.size ELSE COALESCE(r.active, 0) END AS active,\n       p.is_current AS is_partial\nFROM sizes s\nJOIN calendar p ON p.idx >= s.cohort_idx\nLEFT JOIN returned r ON r.segment = s.segment AND r.cohort_idx = s.cohort_idx AND r.period_idx = p.idx\nORDER BY s.cohort_start, p.idx, s.segment",
+      "parameters": [
+        {
+          "name": "grain",
+          "type": "string",
+          "enum": [
+            "month",
+            "week"
+          ],
+          "description": "The length of a cohort and of a period: calendar months, or weeks starting on Monday",
+          "example": "month"
+        },
+        {
+          "name": "periods",
+          "type": "integer",
+          "description": "How many periods back to go, counting from the current one: 12 with month gives the people who joined in the last 12 months and this month. At most 60.",
+          "example": 12
+        }
+      ]
+    },
+    {
+      "key": "addMember",
+      "name": "[[group_name]]: add a person",
+      "description": "Records that one person joined [[group_name]], on a date and optionally in a segment, and returns the row as it now stands. Safe to repeat: a person who is already there keeps the date they first joined, and their segment changes only when a new one is given.",
+      "effect": "write",
+      "max_affected_rows": 1,
+      "sql": "INSERT INTO cohort_members (group_key, member_key, joined_on, segment)\nVALUES ('[[group_key]]', {{member_key}}, COALESCE({{joined_on}}::date, current_date), {{segment}})\nON CONFLICT (group_key, member_key) DO UPDATE\nSET segment = COALESCE(EXCLUDED.segment, cohort_members.segment)\nRETURNING member_key, joined_on, segment",
+      "parameters": [
+        {
+          "name": "member_key",
+          "type": "string",
+          "description": "A stable id for the person, such as a customer id or an email address"
+        },
+        {
+          "name": "joined_on",
+          "type": "date",
+          "required": false,
+          "description": "The day they joined; today when left empty"
+        },
+        {
+          "name": "segment",
+          "type": "string",
+          "required": false,
+          "description": "A plan, channel or other grouping to filter by"
+        }
+      ]
+    },
+    {
+      "key": "recordActivity",
+      "name": "[[group_name]]: record an active day",
+      "description": "Records that one person in [[group_name]] was active on a day and returns the day recorded. Safe to repeat: a day already recorded changes nothing and returns no row, and so does a person who has not been added.",
+      "effect": "write",
+      "max_affected_rows": 1,
+      "sql": "INSERT INTO cohort_activity (group_key, member_key, active_on)\nSELECT m.group_key, m.member_key, COALESCE({{active_on}}::date, current_date)\nFROM cohort_members m\nWHERE m.group_key = '[[group_key]]' AND m.member_key = {{member_key}}\nON CONFLICT (group_key, member_key, active_on) DO NOTHING\nRETURNING member_key, active_on",
+      "parameters": [
+        {
+          "name": "member_key",
+          "type": "string",
+          "description": "The person, by the id they were added with"
+        },
+        {
+          "name": "active_on",
+          "type": "date",
+          "required": false,
+          "description": "The day they were active; today when left empty"
+        }
+      ]
+    },
+    {
+      "key": "importMembers",
+      "name": "[[group_name]]: import people",
+      "description": "Adds up to 500 people to [[group_name]] in one call, each with the day they joined and an optional segment, for example from a customer export. A person already there keeps the day they first joined.",
+      "effect": "write",
+      "max_affected_rows": 500,
+      "sql": "INSERT INTO cohort_members (group_key, member_key, joined_on, segment)\nSELECT '[[group_key]]', r.member_key, r.joined_on, NULLIF(r.segment, '')\nFROM jsonb_to_recordset({{members}}::jsonb) AS r(member_key text, joined_on date, segment text)\nWHERE r.member_key IS NOT NULL AND r.member_key <> '' AND r.joined_on IS NOT NULL\nON CONFLICT (group_key, member_key) DO UPDATE SET segment = COALESCE(EXCLUDED.segment, cohort_members.segment)\nRETURNING member_key, joined_on, segment",
+      "parameters": [
+        {
+          "name": "members",
+          "type": "json",
+          "description": "The people, at most 500",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "member_key",
+                "joined_on"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "member_key": {
+                  "type": "string"
+                },
+                "joined_on": {
+                  "type": "string"
+                },
+                "segment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "importActivity",
+      "name": "[[group_name]]: import active days",
+      "description": "Records up to 500 days on which people in [[group_name]] were active, in one call. One day per person is enough for each period you want counted. Days already recorded and people not in the group are skipped.",
+      "effect": "write",
+      "max_affected_rows": 500,
+      "sql": "INSERT INTO cohort_activity (group_key, member_key, active_on)\nSELECT m.group_key, m.member_key, r.active_on\nFROM jsonb_to_recordset({{days}}::jsonb) AS r(member_key text, active_on date)\nJOIN cohort_members m ON m.group_key = '[[group_key]]' AND m.member_key = r.member_key\nWHERE r.active_on IS NOT NULL\nON CONFLICT (group_key, member_key, active_on) DO NOTHING\nRETURNING member_key, active_on",
+      "parameters": [
+        {
+          "name": "days",
+          "type": "json",
+          "description": "The active days, at most 500",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "member_key",
+                "active_on"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "member_key": {
+                  "type": "string"
+                },
+                "active_on": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

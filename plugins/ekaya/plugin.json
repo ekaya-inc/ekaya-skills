@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ekaya",
+  "version": "0.1.0",
+  "description": "Build apps on your own data with Ekaya: a pipeline board, a funnel, retention cohorts, a weekly scorecard and a planning calendar, each with its data model, ready to use and share.",
+  "author": {
+    "name": "Ekaya Inc.",
+    "url": "https://ekaya.ai"
+  },
+  "homepage": "https://ekaya.ai",
+  "repository": "https://github.com/ekaya-inc/ekaya-skills",
+  "license": "Apache-2.0",
+  "keywords": ["ekaya", "apps", "kanban", "funnel", "retention", "scorecard", "calendar", "dashboard"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ekaya",
+        "shortDescription": "Apps on your own data",
+        "longDescription": "Ekaya builds personalized apps on your own data and hosts them for you. With this plugin your assistant builds five kinds of app well, each with its data model and the queries behind it: a pipeline board for deals, investors or hiring, with next steps and history on every card; a funnel that shows where people come from and where they drop off; retention cohorts that show who keeps coming back; a weekly scorecard of the numbers that run your business; and a planning calendar for content, launches and bookings. Apps follow Ekaya's rules for what they may read and change, and you decide who they are shared with. Requires an Ekaya account; you sign in when the plugin connects.",
+        "developerName": "Ekaya Inc.",
+        "category": "Productivity",
+        "capabilities": [
+          "Builds a pipeline board with stages, next steps and history",
+          "Builds a funnel view of where people come from and drop off",
+          "Builds retention cohorts by signup month or week",
+          "Builds a weekly scorecard of business metrics with targets",
+          "Builds a planning calendar for content, launches and bookings"
+        ],
+        "websiteURL": "https://ekaya.ai",
+        "supportURL": "https://ekaya.ai/support/",
+        "privacyPolicyURL": "https://ekaya.ai/cloud/privacy/",
+        "termsOfServiceURL": "https://ekaya.ai/cloud/terms/",
+        "defaultPrompt": [
+          "Build me an investor pipeline board with next steps and history",
+          "Show me where my signups come from and where they drop off",
+          "Build a weekly scorecard for the numbers I check every Monday"
+        ],
+        "brandColor": "#1649BF",
+        "brandColorDark": "#7CC4F8",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png"
+      }
+    }
+  }
+}

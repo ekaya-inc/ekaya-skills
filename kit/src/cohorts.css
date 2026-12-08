@@ -1,0 +1,83 @@
+/* Ekaya Kit: Cohorts. The triangle is the picture; the page around it stays quiet. */
+
+.ek-co-summary { margin-bottom: 14px; }
+.ek-co-filters .ek-select { width: auto; min-height: 34px; padding: 4px 10px; }
+
+/* The grid scrolls inside its own frame, so a wide triangle never widens the page. */
+.ek-co-frame { border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); background: var(--ek-surface); overflow: hidden; }
+.ek-co-wrap { overflow: auto; max-height: max(380px, calc(100dvh - 140px)); overscroll-behavior-x: contain; }
+.ek-co-wrap:focus { outline: none; }
+.ek-co-grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+.ek-co-grid th { background: var(--ek-surface); font-weight: 500; white-space: nowrap; }
+.ek-co-grid thead th { position: sticky; top: 0; z-index: 2; padding: 12px 4px 8px; text-align: center; color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-co-grid th[scope="row"], .ek-co-grid .ek-co-corner {
+  position: sticky; left: 0; z-index: 1; text-align: left; padding-inline: 16px 14px;
+  border-right: 1px solid transparent;
+}
+.ek-co-grid .ek-co-corner { z-index: 3; }
+.ek-co-wrap--moved th[scope="row"], .ek-co-wrap--moved .ek-co-corner { border-right-color: var(--ek-line); }
+.ek-co-rowhead { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; min-width: 150px; }
+.ek-co-size { color: var(--ek-muted); font-weight: 400; }
+.ek-co-unit { display: none; }
+
+/* Hovering or focusing a cell lights up the cohort and the period it belongs to. */
+.ek-co-grid thead th.ek-co-on { color: var(--ek-ink); box-shadow: inset 0 -2px 0 var(--ek-accent); }
+.ek-co-grid tbody th.ek-co-on { box-shadow: inset 3px 0 0 var(--ek-accent); }
+
+.ek-co-cell { padding: 1px; }
+.ek-co-cell:last-child { padding-right: 12px; }
+.ek-co-cell:focus { outline: none; }
+.ek-co-chip {
+  display: block; min-width: 56px; height: 34px; line-height: 34px; padding: 0 6px;
+  border-radius: var(--ek-r-chip); text-align: center; font-weight: 600; white-space: nowrap;
+}
+.ek-co-cell.ek-co-on .ek-co-chip { outline: 2px solid var(--ek-ink); }
+
+/* One hue, nine steps. The text color on each step is set by the component from the step's own brightness. */
+.ek-co-chip--s1 { background: var(--ek-seq-1); color: var(--ek-co-on-1, var(--ek-ink)); }
+.ek-co-chip--s2 { background: var(--ek-seq-2); color: var(--ek-co-on-2, var(--ek-ink)); }
+.ek-co-chip--s3 { background: var(--ek-seq-3); color: var(--ek-co-on-3, var(--ek-ink)); }
+.ek-co-chip--s4 { background: var(--ek-seq-4); color: var(--ek-co-on-4, var(--ek-ink)); }
+.ek-co-chip--s5 { background: var(--ek-seq-5); color: var(--ek-co-on-5, var(--ek-ink)); }
+.ek-co-chip--s6 { background: var(--ek-seq-6); color: var(--ek-co-on-6, var(--ek-ink)); }
+.ek-co-chip--s7 { background: var(--ek-seq-7); color: var(--ek-co-on-7, var(--ek-ink)); }
+.ek-co-chip--s8 { background: var(--ek-seq-8); color: var(--ek-co-on-8, var(--ek-ink)); }
+.ek-co-chip--s9 { background: var(--ek-seq-9); color: var(--ek-co-on-9, var(--ek-ink)); }
+/* The joining period is always 100%, so it stays neutral and out of the way. */
+.ek-co-chip--start { background: var(--ek-sunken); color: var(--ek-muted); font-weight: 500; }
+/* The period still in progress is hatched, never a solid step: its number is not final. */
+.ek-co-chip--partial {
+  background: repeating-linear-gradient(135deg, var(--ek-sunken) 0 4px, var(--ek-surface) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--ek-line-soft); color: var(--ek-muted); font-weight: 500;
+}
+
+/* The summary of all cohorts sits above the triangle, set apart by a hairline. */
+.ek-co-all th, .ek-co-all td { padding-bottom: 9px; border-bottom: 1px solid var(--ek-line-soft); }
+.ek-co-all .ek-co-name { font-weight: 650; }
+.ek-co-rows tr:first-child > * { padding-top: 9px; }
+.ek-co-rows tr:last-child > * { padding-bottom: 14px; }
+
+.ek-co-key {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 10px 16px;
+  border-top: 1px solid var(--ek-line-soft); color: var(--ek-muted); font-size: 0.8125rem;
+}
+.ek-co-keyitem { display: inline-flex; align-items: center; gap: 7px; }
+.ek-co-keyitem i { width: 18px; height: 10px; border-radius: 2px; flex: none; }
+.ek-co-steps { display: inline-flex; gap: 2px; }
+
+.ek-co-legend { margin-bottom: 4px; }
+.ek-co-chart { height: 440px; }
+.ek-co-chart:focus-visible { outline-offset: 4px; border-radius: var(--ek-r-control); }
+.ek-co-readout { font-size: 0.8125rem; line-height: 1.4; }
+
+@media (max-width: 640px) {
+  .ek-co-grid th[scope="row"], .ek-co-grid .ek-co-corner { padding-inline: 12px 10px; }
+  .ek-co-rowhead { min-width: 0; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.25; }
+  .ek-co-size { font-size: 0.75rem; }
+  .ek-co-unit { display: inline; }
+  .ek-co-wide { display: none; }
+  .ek-co-chip { min-width: 52px; height: 40px; line-height: 40px; }
+  .ek-co-chart { height: 320px; }
+  .ek-co-summary .ek-stat-label { white-space: normal; }
+}

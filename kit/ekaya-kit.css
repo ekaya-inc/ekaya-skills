@@ -1,0 +1,962 @@
+/*! Ekaya Kit 0.1.0 (css) | Apache-2.0 | https://github.com/ekaya-inc/ekaya-skills
+    Built from kit/src by scripts/build-kit.mjs. Edit the sources, not this file. */
+/* Ekaya Kit: tokens, base, app shell and shared components.
+   Every class is prefixed ek- and every custom property --ek-, so an app's own CSS never collides. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-next-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/atkinson-hyperlegible-next-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and ink */
+  --ek-paper: #f3f6f5;
+  --ek-surface: #ffffff;
+  --ek-sunken: #e9eeec;
+  --ek-ink: #17262b;
+  --ek-muted: #56676c;
+  --ek-line: #d3dcda;
+  --ek-line-soft: #e4eae8;
+
+  /* Accent: the one brand color. Set --ek-accent to rebrand; the rest derives from it. */
+  --ek-accent: #1d7f57;
+  --ek-accent-ink: #ffffff;
+  --ek-accent-soft: color-mix(in oklab, var(--ek-accent) 13%, var(--ek-surface));
+  --ek-accent-strong: color-mix(in oklab, var(--ek-accent) 84%, #000);
+
+  /* Status. Reserved for state, never used as a series color, always shown with an icon or a word. */
+  --ek-good: #1d7f57;
+  --ek-warn: #9a5b00;
+  --ek-danger: #b42318;
+  --ek-info: #2e5aac;
+  --ek-neutral: #687076;
+  --ek-good-soft: #e2f1ea;
+  --ek-warn-soft: #fbefd9;
+  --ek-danger-soft: #fbe6e3;
+  --ek-info-soft: #e4ebf8;
+
+  /* Chart series: fixed order, never cycled. Slots 1-3 are safe for any pairing; past 8, fold into "Other". */
+  --ek-series-1: #1d7f57;
+  --ek-series-2: #257de0;
+  --ek-series-3: #f47230;
+  --ek-series-4: #6a4ce2;
+  --ek-series-5: #ec4647;
+  --ek-series-6: #0e9bbd;
+  --ek-series-7: #f2a600;
+  --ek-series-8: #e0559a;
+
+  /* Sequential ramp for magnitude (heatmaps): one hue, light to dark. */
+  --ek-seq-1: #e0f7ea;
+  --ek-seq-2: #c1ecd4;
+  --ek-seq-3: #9dddbb;
+  --ek-seq-4: #79caa1;
+  --ek-seq-5: #53b487;
+  --ek-seq-6: #319c6e;
+  --ek-seq-7: #188157;
+  --ek-seq-8: #076543;
+  --ek-seq-9: #034b30;
+
+  /* Chart chrome */
+  --ek-grid: #e7ecea;
+  --ek-axis: #bcc8c5;
+  --ek-context: #c5cfcc; /* de-emphasised marks: drop-offs, "everything else" */
+
+  /* Type */
+  --ek-font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ek-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* ids and code only */
+
+  /* Shape: radius grows with the size of the thing */
+  --ek-r-chip: 5px;
+  --ek-r-control: 8px;
+  --ek-r-panel: 12px;
+  --ek-r-overlay: 16px;
+
+  /* Elevation: only things that float cast a shadow */
+  --ek-lift: 0 1px 2px rgb(23 38 43 / 0.06), 0 8px 24px -6px rgb(23 38 43 / 0.22);
+  --ek-overlay: 0 2px 6px rgb(23 38 43 / 0.08), 0 24px 56px -12px rgb(23 38 43 / 0.32);
+
+  --ek-pad: 24px;
+}
+
+/* Dark is its own selection of steps, not an inversion. It follows the OS unless data-theme says otherwise. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --ek-paper: #131d20;
+    --ek-surface: #1a2629;
+    --ek-sunken: #0f181a;
+    --ek-ink: #e4ecea;
+    --ek-muted: #9aaaa8;
+    --ek-line: #2e3d40;
+    --ek-line-soft: #243235;
+    --ek-accent: #3fb07f;
+    --ek-accent-ink: #0c1a14;
+    --ek-accent-strong: color-mix(in oklab, var(--ek-accent) 84%, #fff);
+    --ek-good: #3fb07f;
+    --ek-warn: #e0a64a;
+    --ek-danger: #f07a6e;
+    --ek-info: #8fb0ef;
+    --ek-neutral: #a5adb3;
+    --ek-good-soft: #1d3a2f;
+    --ek-warn-soft: #3a2f18;
+    --ek-danger-soft: #40221f;
+    --ek-info-soft: #1f2c47;
+    --ek-series-1: #3fb07f;
+    --ek-series-2: #338ced;
+    --ek-series-3: #e76624;
+    --ek-series-4: #9887ef;
+    --ek-series-5: #eb6263;
+    --ek-series-6: #19a9c9;
+    --ek-series-7: #d28e05;
+    --ek-series-8: #e24d8b;
+    --ek-seq-1: #162c21;
+    --ek-seq-2: #193b2a;
+    --ek-seq-3: #1a4d36;
+    --ek-seq-4: #1d6244;
+    --ek-seq-5: #237954;
+    --ek-seq-6: #2c9266;
+    --ek-seq-7: #3dad7c;
+    --ek-seq-8: #5ac694;
+    --ek-seq-9: #7edfaf;
+    --ek-grid: #26363a;
+    --ek-axis: #3c4d51;
+    --ek-context: #3a4a4e;
+    --ek-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.6);
+    --ek-overlay: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 56px -12px rgb(0 0 0 / 0.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ek-paper: #131d20;
+  --ek-surface: #1a2629;
+  --ek-sunken: #0f181a;
+  --ek-ink: #e4ecea;
+  --ek-muted: #9aaaa8;
+  --ek-line: #2e3d40;
+  --ek-line-soft: #243235;
+  --ek-accent: #3fb07f;
+  --ek-accent-ink: #0c1a14;
+  --ek-accent-strong: color-mix(in oklab, var(--ek-accent) 84%, #fff);
+  --ek-good: #3fb07f;
+  --ek-warn: #e0a64a;
+  --ek-danger: #f07a6e;
+  --ek-info: #8fb0ef;
+  --ek-neutral: #a5adb3;
+  --ek-good-soft: #1d3a2f;
+  --ek-warn-soft: #3a2f18;
+  --ek-danger-soft: #40221f;
+  --ek-info-soft: #1f2c47;
+  --ek-series-1: #3fb07f;
+  --ek-series-2: #338ced;
+  --ek-series-3: #e76624;
+  --ek-series-4: #9887ef;
+  --ek-series-5: #eb6263;
+  --ek-series-6: #19a9c9;
+  --ek-series-7: #d28e05;
+  --ek-series-8: #e24d8b;
+  --ek-seq-1: #162c21;
+  --ek-seq-2: #193b2a;
+  --ek-seq-3: #1a4d36;
+  --ek-seq-4: #1d6244;
+  --ek-seq-5: #237954;
+  --ek-seq-6: #2c9266;
+  --ek-seq-7: #3dad7c;
+  --ek-seq-8: #5ac694;
+  --ek-seq-9: #7edfaf;
+  --ek-grid: #26363a;
+  --ek-axis: #3c4d51;
+  --ek-context: #3a4a4e;
+  --ek-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.6);
+  --ek-overlay: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 56px -12px rgb(0 0 0 / 0.7);
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; }
+body {
+  background: var(--ek-paper);
+  color: var(--ek-ink);
+  font: 400 15px/1.5 var(--ek-font);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--ek-accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ek-accent); outline-offset: 2px; border-radius: 3px; }
+[hidden] { display: none !important; }
+.ek-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ek-muted { color: var(--ek-muted); }
+.ek-num { font-variant-numeric: tabular-nums; }
+.ek-mono { font-family: var(--ek-mono); font-size: 0.86em; }
+
+/* ---------- App shell ---------- */
+
+.ek-app { min-height: 100dvh; display: flex; flex-direction: column; }
+.ek-header {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+  padding: 14px var(--ek-pad);
+  background: color-mix(in oklab, var(--ek-paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ek-line-soft);
+}
+.ek-title { min-width: 0; margin-right: auto; }
+.ek-title h1 { font-size: 1.375rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; text-wrap: balance; }
+.ek-title p { color: var(--ek-muted); font-size: 0.875rem; margin-top: 1px; }
+.ek-header-actions { display: flex; align-items: center; gap: 8px; }
+.ek-main { flex: 1; min-width: 0; padding: 16px var(--ek-pad) 40px; }
+.ek-toolbar { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.ek-toolbar .ek-grow { flex: 1; }
+.ek-sync { color: var(--ek-muted); font-size: 0.8125rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  :root { --ek-pad: 16px; }
+  .ek-header { padding-block: 10px; }
+  .ek-title h1 { font-size: 1.1875rem; }
+  .ek-title p { display: none; }
+  .ek-stat { flex-basis: 130px; padding: 8px 12px 9px; }
+  .ek-stat-value { font-size: 1.25rem; }
+}
+
+/* ---------- Buttons ---------- */
+
+.ek-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 5px 12px;
+  border: 1px solid var(--ek-line); border-radius: var(--ek-r-control);
+  background: var(--ek-surface); color: var(--ek-ink);
+  font-weight: 500; font-size: 0.875rem; line-height: 1.2; white-space: nowrap; text-decoration: none;
+  cursor: pointer;
+}
+.ek-btn:hover { border-color: var(--ek-muted); }
+.ek-btn:active { background: var(--ek-sunken); }
+.ek-btn:disabled, .ek-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ek-btn[aria-busy="true"] { cursor: progress; }
+.ek-btn--primary { background: var(--ek-accent); border-color: var(--ek-accent); color: var(--ek-accent-ink); font-weight: 600; }
+.ek-btn--primary:hover { background: var(--ek-accent-strong); border-color: var(--ek-accent-strong); }
+.ek-btn--primary:active { background: var(--ek-accent-strong); }
+.ek-btn--quiet { border-color: transparent; background: transparent; }
+.ek-btn--quiet:hover { background: var(--ek-sunken); border-color: transparent; }
+.ek-btn--danger { color: var(--ek-danger); }
+.ek-btn--icon { width: 34px; padding: 0; }
+.ek-btn--small { min-height: 28px; padding: 3px 9px; font-size: 0.8125rem; }
+.ek-btn--small.ek-btn--icon { width: 28px; }
+.ek-icon { width: 16px; height: 16px; flex: none; }
+
+/* Segmented control: switching views of the same data. */
+.ek-seg { display: inline-flex; padding: 2px; border-radius: 10px; background: var(--ek-sunken); gap: 2px; }
+.ek-seg button {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 5px 12px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; color: var(--ek-muted);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ek-seg button:hover { color: var(--ek-ink); }
+.ek-seg button[aria-pressed="true"], .ek-seg button[aria-selected="true"] {
+  background: var(--ek-surface); color: var(--ek-ink); box-shadow: 0 0 0 1px var(--ek-line), 0 1px 2px rgb(23 38 43 / 0.06);
+}
+
+/* ---------- Small pieces ---------- */
+
+.ek-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 7px; border-radius: var(--ek-r-chip);
+  background: var(--ek-sunken); color: var(--ek-muted);
+  font-size: 0.75rem; font-weight: 500; line-height: 1.5; white-space: nowrap;
+}
+.ek-chip .ek-icon { width: 12px; height: 12px; }
+.ek-chip--good { background: var(--ek-good-soft); color: var(--ek-good); }
+.ek-chip--warn { background: var(--ek-warn-soft); color: var(--ek-warn); }
+.ek-chip--danger { background: var(--ek-danger-soft); color: var(--ek-danger); }
+.ek-chip--info { background: var(--ek-info-soft); color: var(--ek-info); }
+.ek-count {
+  display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px;
+  background: var(--ek-sunken); color: var(--ek-muted);
+  font-size: 0.75rem; font-weight: 600; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.ek-avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ek-avatar, var(--ek-sunken)); color: var(--ek-ink);
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.01em;
+}
+.ek-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--ek-swatch, var(--ek-series-1)); flex: none; }
+.ek-swatch--line { height: 3px; width: 14px; border-radius: 2px; }
+
+.ek-panel { background: var(--ek-surface); border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); }
+.ek-panel-head { display: flex; align-items: baseline; gap: 12px; padding: 14px 16px 0; }
+.ek-panel-head h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.005em; }
+.ek-panel-head p { color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-panel-body { padding: 12px 16px 16px; }
+
+/* Legend: always present when a chart has two or more series. Text stays in ink; the swatch carries the color. */
+.ek-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8125rem; color: var(--ek-muted); }
+.ek-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Stat tiles ---------- */
+
+.ek-stats { display: flex; flex-wrap: wrap; gap: 1px; background: var(--ek-line-soft);
+  border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); overflow: hidden; }
+.ek-stat { flex: 1 1 150px; background: var(--ek-surface); padding: 10px 16px 11px; min-width: 0; border: 0; text-align: left; display: block; }
+button.ek-stat { cursor: pointer; }
+button.ek-stat:hover { background: color-mix(in oklab, var(--ek-accent) 5%, var(--ek-surface)); }
+button.ek-stat[aria-pressed="true"] { background: var(--ek-accent-soft); box-shadow: inset 0 -2px 0 var(--ek-accent); }
+button.ek-stat:focus-visible { outline-offset: -2px; }
+.ek-stat-label { color: var(--ek-muted); font-size: 0.8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-stat-value { font-size: 1.4375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.015em; }
+.ek-stat-note { color: var(--ek-muted); font-size: 0.8125rem; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-stat-note--alert { color: var(--ek-danger); font-weight: 600; }
+.ek-stat-note .ek-icon { width: 13px; height: 13px; }
+.ek-delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 0.8125rem; }
+.ek-delta--good { color: var(--ek-good); }
+.ek-delta--bad { color: var(--ek-danger); }
+.ek-delta--flat { color: var(--ek-muted); }
+
+/* ---------- Forms ---------- */
+
+.ek-field { display: grid; gap: 4px; margin: 0 0 12px; }
+.ek-field > span, .ek-label { font-size: 0.8125rem; font-weight: 500; color: var(--ek-muted); }
+.ek-input, .ek-select, .ek-textarea {
+  width: 100%; min-height: 36px; padding: 6px 10px;
+  border: 1px solid var(--ek-line); border-radius: var(--ek-r-control);
+  background: var(--ek-surface); color: var(--ek-ink);
+}
+.ek-input:hover, .ek-select:hover, .ek-textarea:hover { border-color: var(--ek-muted); }
+.ek-input::placeholder, .ek-textarea::placeholder { color: var(--ek-muted); opacity: 0.75; }
+.ek-textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+.ek-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 12px; }
+.ek-form-error { color: var(--ek-danger); font-size: 0.875rem; min-height: 1.4em; }
+.ek-form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+/* ---------- Tables: the plain-data twin of every chart ---------- */
+
+.ek-table-wrap { overflow-x: auto; border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); background: var(--ek-surface); }
+.ek-table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+.ek-table th {
+  position: sticky; top: 0; background: var(--ek-surface);
+  text-align: left; font-weight: 500; color: var(--ek-muted); font-size: 0.8125rem;
+  padding: 9px 14px; border-bottom: 1px solid var(--ek-line); white-space: nowrap;
+}
+.ek-table td { padding: 9px 14px; border-top: 1px solid var(--ek-line-soft); vertical-align: middle; }
+.ek-table tbody tr:first-child td { border-top: 0; }
+.ek-table .ek-right { text-align: right; font-variant-numeric: tabular-nums; }
+.ek-table tbody tr[tabindex] { cursor: pointer; }
+.ek-table tbody tr[tabindex]:hover td { background: color-mix(in oklab, var(--ek-accent) 5%, var(--ek-surface)); }
+
+/* ---------- States ---------- */
+
+.ek-empty { display: grid; justify-items: center; gap: 6px; padding: 56px 24px; text-align: center; color: var(--ek-muted); }
+.ek-empty strong { color: var(--ek-ink); font-size: 1.0625rem; font-weight: 650; }
+.ek-empty p { max-width: 44ch; }
+.ek-empty .ek-btn { margin-top: 10px; }
+.ek-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 14px; margin-bottom: 14px; border-radius: var(--ek-r-control);
+  background: var(--ek-info-soft); color: var(--ek-ink); font-size: 0.875rem;
+}
+.ek-banner .ek-icon { margin-top: 2px; color: var(--ek-info); }
+.ek-banner--warn { background: var(--ek-warn-soft); }
+.ek-banner--warn .ek-icon { color: var(--ek-warn); }
+.ek-banner--danger { background: var(--ek-danger-soft); }
+.ek-banner--danger .ek-icon { color: var(--ek-danger); }
+.ek-banner .ek-btn { margin-left: auto; flex: none; }
+.ek-loading { opacity: 0.55; pointer-events: none; transition: opacity 120ms ease; }
+.ek-skeleton { border-radius: var(--ek-r-control); background: var(--ek-sunken); min-height: 16px; }
+
+/* ---------- Overlays ---------- */
+
+.ek-dialog, .ek-drawer {
+  border: 1px solid var(--ek-line); background: var(--ek-surface); color: var(--ek-ink);
+  box-shadow: var(--ek-overlay); padding: 0; max-width: none; max-height: none;
+}
+.ek-dialog { width: min(480px, calc(100vw - 32px)); border-radius: var(--ek-r-overlay); margin: auto; }
+.ek-dialog::backdrop, .ek-drawer::backdrop { background: rgb(15 24 26 / 0.42); }
+.ek-drawer {
+  width: min(460px, 100vw); height: 100dvh; margin: 0 0 0 auto; inset: 0 0 0 auto;
+  border-width: 0 0 0 1px; border-radius: var(--ek-r-overlay) 0 0 var(--ek-r-overlay);
+  display: flex; flex-direction: column;
+}
+.ek-drawer:not([open]) { display: none; }
+.ek-overlay-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; }
+.ek-overlay-head h2 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.ek-overlay-head p { color: var(--ek-muted); font-size: 0.875rem; }
+.ek-overlay-head .ek-btn { margin-left: auto; flex: none; }
+.ek-overlay-body { padding: 4px 20px 20px; overflow-y: auto; flex: 1; }
+.ek-overlay-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--ek-line-soft); }
+
+.ek-toasts { position: fixed; z-index: 100; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.ek-toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-radius: 10px; box-shadow: var(--ek-lift);
+  background: var(--ek-ink); color: var(--ek-paper); font-size: 0.875rem; font-weight: 500; max-width: min(92vw, 520px);
+}
+.ek-toast button { border: 0; background: transparent; color: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; padding: 0; }
+.ek-toast--danger { background: var(--ek-danger); color: #fff; }
+
+/* Chart tooltip: the value leads, the name follows. */
+.ek-tip {
+  position: absolute; z-index: 50; pointer-events: none;
+  min-width: 120px; max-width: 280px; padding: 8px 10px; border-radius: 10px;
+  background: var(--ek-surface); border: 1px solid var(--ek-line); box-shadow: var(--ek-lift);
+  font-size: 0.8125rem; line-height: 1.35;
+}
+.ek-tip-title { font-weight: 600; margin-bottom: 4px; }
+.ek-tip-row { display: flex; align-items: baseline; gap: 6px; }
+.ek-tip-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.ek-tip-row span { color: var(--ek-muted); }
+.ek-tip-row i { width: 10px; height: 3px; border-radius: 2px; background: var(--ek-swatch, transparent); align-self: center; flex: none; }
+
+.ek-chart { width: 100%; min-height: 240px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ek-btn, .ek-seg button, .ek-input, .ek-select, .ek-textarea { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+  .ek-dialog[open] { animation: ek-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ek-drawer[open] { animation: ek-slide 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ek-toast { animation: ek-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes ek-pop { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+@keyframes ek-slide { from { transform: translateX(24px); opacity: 0; } }
+
+@media print {
+  .ek-header { position: static; backdrop-filter: none; }
+  .ek-header-actions, .ek-toasts { display: none; }
+}
+
+/* Ekaya Kit: Kanban board. Columns are wells in the page; cards are the only raised surface. */
+
+.ek-kb-board {
+  display: flex; align-items: flex-start; gap: 12px;
+  overflow-x: auto; padding: 2px 2px 16px; margin: 0 -2px;
+  scroll-snap-type: x proximity; scroll-padding-left: 2px;
+}
+.ek-kb-col {
+  flex: 1 0 224px; max-width: 340px; min-width: 0;
+  background: var(--ek-sunken); border-radius: var(--ek-r-panel);
+  display: flex; flex-direction: column; scroll-snap-align: start;
+}
+.ek-kb-col-head { padding: 12px 14px 0; }
+.ek-kb-col-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ek-kb-col-title h2 { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-kb-col-sum { margin-left: auto; font-size: 0.8125rem; color: var(--ek-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The meter under each stage name is that stage's share of everything in play, so the row of headers reads as the funnel. */
+.ek-kb-meter { height: 3px; margin-top: 9px; border-radius: 2px; background: color-mix(in oklab, var(--ek-ink) 9%, transparent); overflow: hidden; }
+.ek-kb-meter i { display: block; height: 100%; width: var(--ek-share, 0%); border-radius: 2px; background: var(--ek-accent); }
+.ek-kb-col--won .ek-kb-meter i { background: var(--ek-good); }
+.ek-kb-col--lost .ek-kb-meter i { background: var(--ek-neutral); }
+.ek-kb-limit { color: var(--ek-warn); }
+
+.ek-kb-list { list-style: none; margin: 0; padding: 10px 8px 4px; display: grid; gap: 8px; min-height: 56px; align-content: start; }
+.ek-kb-col--over { outline: 2px solid var(--ek-accent); outline-offset: -2px; }
+.ek-kb-add {
+  margin: 0 8px 8px; padding: 7px 8px; border: 0; border-radius: var(--ek-r-control); background: transparent;
+  color: var(--ek-muted); font-size: 0.875rem; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.ek-kb-add:hover { background: color-mix(in oklab, var(--ek-ink) 6%, transparent); color: var(--ek-ink); }
+
+.ek-kb-card {
+  position: relative; display: grid; gap: 8px;
+  padding: 11px 12px; border-radius: 10px;
+  background: var(--ek-surface); border: 1px solid var(--ek-line-soft);
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.ek-kb-card:hover { border-color: var(--ek-line); }
+.ek-kb-card:focus-visible { outline-offset: 1px; border-radius: 10px; }
+.ek-kb-card-top { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.ek-kb-card-name { min-width: 0; flex: 1; }
+.ek-kb-card-name strong { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+.ek-kb-card-name span { display: block; color: var(--ek-muted); font-size: 0.8125rem; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
+.ek-kb-amount { font-weight: 650; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.ek-kb-card-meta { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; }
+.ek-kb-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.ek-kb-age { color: var(--ek-muted); font-size: 0.75rem; line-height: 1.6; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
+.ek-kb-age .ek-icon { width: 12px; height: 12px; }
+.ek-kb-age--stale { color: var(--ek-warn); font-weight: 600; }
+.ek-kb-col--closed { flex: 0 0 212px; }
+.ek-kb-col--closed .ek-kb-card { padding-block: 8px; }
+.ek-kb-col--closed .ek-kb-card-meta { display: none; }
+
+/* Dragging: the card you hold floats; where it will land is a quiet slot. */
+.ek-kb-ghost {
+  position: fixed; z-index: 60; pointer-events: none; margin: 0;
+  box-shadow: var(--ek-lift); border-color: var(--ek-line); transform: rotate(1.6deg); cursor: grabbing;
+}
+.ek-kb-slot { border-radius: 10px; border: 1.5px dashed color-mix(in oklab, var(--ek-accent) 55%, var(--ek-line)); background: var(--ek-accent-soft); }
+.ek-kb-dragging, .ek-kb-dragging * { cursor: grabbing !important; }
+
+/* Card drawer */
+.ek-kb-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; font-size: 0.875rem; align-items: center; }
+.ek-kb-facts dt { color: var(--ek-muted); }
+.ek-kb-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ek-kb-facts .ek-select { min-height: 30px; padding: 3px 8px; width: auto; max-width: 100%; }
+.ek-kb-section { margin: 18px 0 8px; font-size: 0.9375rem; font-weight: 650; }
+.ek-kb-compose { display: grid; gap: 8px; padding: 12px; border-radius: var(--ek-r-control); background: var(--ek-paper); }
+.ek-kb-compose .ek-row { grid-template-columns: 1fr 1fr; }
+.ek-kb-compose .ek-field { margin: 0; }
+.ek-kb-compose-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.ek-kb-timeline { list-style: none; margin: 10px 0 0; padding: 0; }
+.ek-kb-event { display: grid; grid-template-columns: 28px 1fr auto; gap: 0 10px; align-items: start; padding: 0 0 14px; position: relative; }
+.ek-kb-event::before { content: ""; position: absolute; left: 13.5px; top: 28px; bottom: 0; width: 1px; background: var(--ek-line-soft); }
+.ek-kb-event:last-child::before { display: none; }
+.ek-kb-event-icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ek-sunken); color: var(--ek-muted); }
+.ek-kb-event-icon .ek-icon { width: 14px; height: 14px; }
+.ek-kb-event--open .ek-kb-event-icon { background: var(--ek-accent-soft); color: var(--ek-accent); }
+.ek-kb-event--late .ek-kb-event-icon { background: var(--ek-danger-soft); color: var(--ek-danger); }
+.ek-kb-event-body { min-width: 0; padding-top: 3px; }
+.ek-kb-event-body p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ek-kb-event-body small { color: var(--ek-muted); font-size: 0.8125rem; }
+
+/* Next steps view: what you owe, soonest first. */
+.ek-kb-agenda { display: grid; gap: 18px; max-width: 760px; }
+.ek-kb-agenda h2 { font-size: 0.9375rem; font-weight: 650; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.ek-kb-agenda ul { list-style: none; margin: 0; padding: 0; }
+.ek-kb-step { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--ek-line-soft); }
+.ek-kb-step:first-child { border-top: 0; }
+.ek-kb-step-main { min-width: 0; flex: 1; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+.ek-kb-step-main strong { display: block; font-weight: 600; }
+.ek-kb-step-main span { display: block; color: var(--ek-muted); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .ek-kb-col { flex-basis: 82vw; max-width: 82vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ek-kb-card { transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .ek-kb-meter i { transition: width 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ek-kb-landed { animation: ek-kb-land 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes ek-kb-land { from { transform: scale(1.025); box-shadow: var(--ek-lift); } }
+
+/* Ekaya Kit: Flow. The Sankey is the one loud thing on the page; the legend, stats and table around it stay quiet. */
+
+.ek-fl-range { color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-fl-stats { margin-bottom: 14px; }
+.ek-fl-stats:empty { display: none; }
+
+.ek-fl-panel { position: relative; padding: 12px 16px 10px; margin-bottom: 22px; }
+.ek-fl-legend { gap: 2px 4px; margin: 0 -8px 2px; }
+.ek-fl-key {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px; border: 0; border-radius: var(--ek-r-chip); background: transparent;
+  color: var(--ek-muted); font-size: 0.8125rem; line-height: 1.5; cursor: default;
+}
+button.ek-fl-key:hover, button.ek-fl-key:focus-visible { background: var(--ek-sunken); color: var(--ek-ink); }
+
+/* On a narrow screen the chart keeps its size and scrolls inside the panel, so its labels stay readable. */
+.ek-fl-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.ek-fl-canvas { position: relative; }
+.ek-fl-plot { width: 100%; height: 100%; }
+
+.ek-fl-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 0 2px 8px; }
+.ek-fl-heading h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.005em; }
+.ek-fl-heading p { color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-fl-channel { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ek-fl-channel strong, .ek-fl-cell strong { font-weight: 600; }
+.ek-fl-cell { white-space: nowrap; }
+.ek-fl-cell small { display: inline-block; min-width: 3.4em; margin-left: 6px; color: var(--ek-muted); font-size: 0.8125rem; }
+
+@media (max-width: 640px) {
+  .ek-fl-panel { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ek-fl-key { transition: background-color 120ms ease, color 120ms ease; }
+}
+
+/* Ekaya Kit: Cohorts. The triangle is the picture; the page around it stays quiet. */
+
+.ek-co-summary { margin-bottom: 14px; }
+.ek-co-filters .ek-select { width: auto; min-height: 34px; padding: 4px 10px; }
+
+/* The grid scrolls inside its own frame, so a wide triangle never widens the page. */
+.ek-co-frame { border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); background: var(--ek-surface); overflow: hidden; }
+.ek-co-wrap { overflow: auto; max-height: max(380px, calc(100dvh - 140px)); overscroll-behavior-x: contain; }
+.ek-co-wrap:focus { outline: none; }
+.ek-co-grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+.ek-co-grid th { background: var(--ek-surface); font-weight: 500; white-space: nowrap; }
+.ek-co-grid thead th { position: sticky; top: 0; z-index: 2; padding: 12px 4px 8px; text-align: center; color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-co-grid th[scope="row"], .ek-co-grid .ek-co-corner {
+  position: sticky; left: 0; z-index: 1; text-align: left; padding-inline: 16px 14px;
+  border-right: 1px solid transparent;
+}
+.ek-co-grid .ek-co-corner { z-index: 3; }
+.ek-co-wrap--moved th[scope="row"], .ek-co-wrap--moved .ek-co-corner { border-right-color: var(--ek-line); }
+.ek-co-rowhead { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; min-width: 150px; }
+.ek-co-size { color: var(--ek-muted); font-weight: 400; }
+.ek-co-unit { display: none; }
+
+/* Hovering or focusing a cell lights up the cohort and the period it belongs to. */
+.ek-co-grid thead th.ek-co-on { color: var(--ek-ink); box-shadow: inset 0 -2px 0 var(--ek-accent); }
+.ek-co-grid tbody th.ek-co-on { box-shadow: inset 3px 0 0 var(--ek-accent); }
+
+.ek-co-cell { padding: 1px; }
+.ek-co-cell:last-child { padding-right: 12px; }
+.ek-co-cell:focus { outline: none; }
+.ek-co-chip {
+  display: block; min-width: 56px; height: 34px; line-height: 34px; padding: 0 6px;
+  border-radius: var(--ek-r-chip); text-align: center; font-weight: 600; white-space: nowrap;
+}
+.ek-co-cell.ek-co-on .ek-co-chip { outline: 2px solid var(--ek-ink); }
+
+/* One hue, nine steps. The text color on each step is set by the component from the step's own brightness. */
+.ek-co-chip--s1 { background: var(--ek-seq-1); color: var(--ek-co-on-1, var(--ek-ink)); }
+.ek-co-chip--s2 { background: var(--ek-seq-2); color: var(--ek-co-on-2, var(--ek-ink)); }
+.ek-co-chip--s3 { background: var(--ek-seq-3); color: var(--ek-co-on-3, var(--ek-ink)); }
+.ek-co-chip--s4 { background: var(--ek-seq-4); color: var(--ek-co-on-4, var(--ek-ink)); }
+.ek-co-chip--s5 { background: var(--ek-seq-5); color: var(--ek-co-on-5, var(--ek-ink)); }
+.ek-co-chip--s6 { background: var(--ek-seq-6); color: var(--ek-co-on-6, var(--ek-ink)); }
+.ek-co-chip--s7 { background: var(--ek-seq-7); color: var(--ek-co-on-7, var(--ek-ink)); }
+.ek-co-chip--s8 { background: var(--ek-seq-8); color: var(--ek-co-on-8, var(--ek-ink)); }
+.ek-co-chip--s9 { background: var(--ek-seq-9); color: var(--ek-co-on-9, var(--ek-ink)); }
+/* The joining period is always 100%, so it stays neutral and out of the way. */
+.ek-co-chip--start { background: var(--ek-sunken); color: var(--ek-muted); font-weight: 500; }
+/* The period still in progress is hatched, never a solid step: its number is not final. */
+.ek-co-chip--partial {
+  background: repeating-linear-gradient(135deg, var(--ek-sunken) 0 4px, var(--ek-surface) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--ek-line-soft); color: var(--ek-muted); font-weight: 500;
+}
+
+/* The summary of all cohorts sits above the triangle, set apart by a hairline. */
+.ek-co-all th, .ek-co-all td { padding-bottom: 9px; border-bottom: 1px solid var(--ek-line-soft); }
+.ek-co-all .ek-co-name { font-weight: 650; }
+.ek-co-rows tr:first-child > * { padding-top: 9px; }
+.ek-co-rows tr:last-child > * { padding-bottom: 14px; }
+
+.ek-co-key {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 10px 16px;
+  border-top: 1px solid var(--ek-line-soft); color: var(--ek-muted); font-size: 0.8125rem;
+}
+.ek-co-keyitem { display: inline-flex; align-items: center; gap: 7px; }
+.ek-co-keyitem i { width: 18px; height: 10px; border-radius: 2px; flex: none; }
+.ek-co-steps { display: inline-flex; gap: 2px; }
+
+.ek-co-legend { margin-bottom: 4px; }
+.ek-co-chart { height: 440px; }
+.ek-co-chart:focus-visible { outline-offset: 4px; border-radius: var(--ek-r-control); }
+.ek-co-readout { font-size: 0.8125rem; line-height: 1.4; }
+
+@media (max-width: 640px) {
+  .ek-co-grid th[scope="row"], .ek-co-grid .ek-co-corner { padding-inline: 12px 10px; }
+  .ek-co-rowhead { min-width: 0; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.25; }
+  .ek-co-size { font-size: 0.75rem; }
+  .ek-co-unit { display: inline; }
+  .ek-co-wide { display: none; }
+  .ek-co-chip { min-width: 52px; height: 40px; line-height: 40px; }
+  .ek-co-chart { height: 320px; }
+  .ek-co-summary .ek-stat-label { white-space: normal; }
+}
+
+/* Ekaya Kit: Scorecard. The tiles are the page: one number each, large, with its change, its target and its
+   last twelve periods. Everything around them is quiet. */
+
+/* The period being shown, and stepping back through earlier ones. */
+.ek-sc-bar { margin-bottom: 14px; }
+.ek-sc-period { display: flex; align-items: center; gap: 4px; margin-left: -8px; }
+.ek-sc-period-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; padding: 0 4px; }
+.ek-sc-period-name strong { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.005em; white-space: nowrap; }
+.ek-sc-period-name span { color: var(--ek-muted); font-size: 0.875rem; white-space: nowrap; }
+.ek-sc-tally { color: var(--ek-muted); font-size: 0.875rem; }
+
+/* ---------- Tiles ---------- */
+
+.ek-sc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ek-sc-tile {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: 16px 18px 12px; border-radius: var(--ek-r-panel);
+  background: var(--ek-surface); border: 1px solid var(--ek-line-soft);
+}
+.ek-sc-tile:hover { border-color: color-mix(in oklab, var(--ek-muted) 45%, var(--ek-line)); }
+.ek-sc-tile-head { display: flex; align-items: baseline; gap: 10px; }
+.ek-sc-tile-head h2 { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.35; }
+/* The metric's name is the tile's button; it reaches to the edges of the tile, so the whole tile opens the history. */
+.ek-sc-open { border: 0; padding: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ek-sc-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--ek-r-panel); }
+.ek-sc-open:focus-visible { outline: none; }
+.ek-sc-open:focus-visible::after { outline: 2px solid var(--ek-accent); outline-offset: 2px; }
+.ek-sc-hint { flex: none; color: var(--ek-muted); font-size: 0.75rem; white-space: nowrap; }
+
+/* A large standalone number takes proportional figures, in the same sans as everything else. */
+.ek-sc-value { margin-top: 8px; font-size: 2rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.022em; overflow-wrap: anywhere; }
+.ek-sc-value--none { color: var(--ek-muted); font-size: 1.25rem; font-weight: 600; line-height: 1.84; letter-spacing: -0.01em; }
+.ek-sc-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 28px; margin-top: 2px; font-size: 0.8125rem; }
+.ek-sc-delta .ek-icon { width: 13px; height: 13px; }
+.ek-sc-log { position: relative; margin-left: auto; }
+
+/* Target: a thin meter whose mark is the target, and the standing in words. */
+.ek-sc-target { margin-top: 12px; }
+.ek-sc-meter { position: relative; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--ek-sc-tone) 20%, var(--ek-surface)); }
+.ek-sc-meter i { position: absolute; inset: 0 auto 0 0; width: var(--ek-sc-fill, 0%); border-radius: 2px; background: var(--ek-sc-tone); }
+.ek-sc-meter b { position: absolute; left: var(--ek-sc-mark, 80%); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--ek-ink); outline: 2px solid var(--ek-surface); }
+.ek-sc-meter--good { --ek-sc-tone: var(--ek-good); }
+.ek-sc-meter--bad { --ek-sc-tone: var(--ek-danger); }
+.ek-sc-meter--idle { --ek-sc-tone: var(--ek-neutral); }
+.ek-sc-target-words { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 8px; font-size: 0.8125rem; }
+.ek-sc-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
+.ek-sc-status .ek-icon { width: 13px; height: 13px; }
+.ek-sc-status--good { color: var(--ek-good); }
+.ek-sc-status--bad { color: var(--ek-danger); }
+
+/* Sparkline: a quiet line that fills what is left of the tile, the period shown marked in the accent. */
+.ek-sc-spark { flex: 1; display: flex; min-height: 64px; margin-top: 14px; padding: 6px 6px 4px; }
+.ek-sc-plot { position: relative; flex: 1; }
+.ek-sc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ek-sc-plot path { fill: none; stroke: var(--ek-context); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ek-sc-dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--ek-context); }
+.ek-sc-dot--now, .ek-sc-dot--probe { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; outline: 2px solid var(--ek-surface); }
+.ek-sc-dot--now { background: var(--ek-accent); }
+.ek-sc-dot--probe { background: var(--ek-ink); }
+.ek-sc-tile .ek-tip-row { align-items: flex-start; }
+
+/* ---------- Table: the plain-data twin ---------- */
+
+.ek-sc-table .ek-table { border-collapse: separate; border-spacing: 0; }
+.ek-sc-table .ek-table th:first-child, .ek-sc-table .ek-table td:first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--ek-surface); border-right: 1px solid var(--ek-line-soft);
+}
+.ek-sc-table .ek-table th:first-child { z-index: 2; }
+.ek-sc-table .ek-table th:last-child { color: var(--ek-ink); font-weight: 650; }
+.ek-sc-table .ek-table td:last-child { font-weight: 650; }
+.ek-sc-rowname { display: grid; min-width: 150px; }
+.ek-sc-rowname strong { font-weight: 600; }
+.ek-sc-rowname small { color: var(--ek-muted); font-size: 0.75rem; white-space: nowrap; }
+.ek-sc-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
+/* The only color in a cell: filled when the target was met, hollow when it was missed. */
+.ek-sc-mark { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.ek-sc-mark--good { background: var(--ek-good); }
+.ek-sc-mark--bad { border: 1.5px solid var(--ek-danger); }
+.ek-sc-key { margin-top: 10px; }
+
+/* ---------- A metric's history ---------- */
+
+.ek-sc-drawer { width: min(560px, 100vw); }
+.ek-sc-now .ek-sc-value { margin-top: 0; }
+.ek-sc-drawer .ek-sc-target { margin: 10px 0 4px; }
+.ek-sc-chart { margin-top: 10px; }
+.ek-sc-section { margin: 20px 0 8px; font-size: 0.9375rem; font-weight: 650; }
+.ek-sc-drawer .ek-table .ek-delta { white-space: nowrap; }
+.ek-sc-drawer .ek-table td:first-child, .ek-sc-drawer .ek-table td.ek-right { white-space: nowrap; }
+.ek-sc-drawer .ek-table td:last-child { overflow-wrap: anywhere; }
+.ek-sc-form { padding: 12px 12px 10px; border-radius: var(--ek-r-control); background: var(--ek-paper); }
+.ek-sc-form .ek-form-error { min-height: 0; }
+.ek-sc-tipnote { max-width: 220px; white-space: normal; }
+
+/* ---------- Log a period's numbers ---------- */
+
+.ek-sc-logbox[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.ek-sc-loglist { list-style: none; margin: 0; padding: 0; }
+.ek-sc-logrow { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 0 14px; padding: 9px 0; border-top: 1px solid var(--ek-line-soft); }
+.ek-sc-logrow:first-child { border-top: 0; padding-top: 2px; }
+.ek-sc-logrow label { display: grid; min-width: 0; cursor: pointer; }
+.ek-sc-logrow label strong { font-weight: 600; }
+.ek-sc-logrow label small { color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-sc-logrow .ek-input { text-align: right; font-variant-numeric: tabular-nums; }
+.ek-sc-logrow .ek-form-error { grid-column: 1 / -1; min-height: 0; text-align: right; }
+
+/* ---------- No metrics yet ---------- */
+
+.ek-sc-start { display: grid; justify-items: center; gap: 8px; padding: 48px 16px; text-align: center; }
+.ek-sc-start > strong { font-size: 1.0625rem; font-weight: 650; }
+.ek-sc-start > p { max-width: 52ch; color: var(--ek-muted); }
+.ek-sc-start ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(680px, 100%); margin: 12px 0 10px; padding: 0; }
+.ek-sc-starter {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; height: 100%; padding: 12px 14px; text-align: left;
+  border: 1px solid var(--ek-line-soft); border-radius: var(--ek-r-panel); background: var(--ek-surface);
+}
+button.ek-sc-starter { cursor: pointer; }
+button.ek-sc-starter:hover { border-color: var(--ek-line); }
+.ek-sc-starter .ek-icon { margin-top: 3px; color: var(--ek-accent); }
+.ek-sc-starter span { display: grid; }
+.ek-sc-starter strong { font-weight: 600; }
+.ek-sc-starter small { color: var(--ek-muted); font-size: 0.8125rem; }
+
+@media (max-width: 1080px) {
+  .ek-sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ek-sc-grid, .ek-sc-start ul { grid-template-columns: minmax(0, 1fr); }
+  .ek-sc .ek-sync, .ek-sc-add span { display: none; }
+  .ek-sc-add { width: 34px; padding: 0; }
+  .ek-sc-tally { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ek-sc-tile, .ek-sc-starter { transition: border-color 120ms ease; }
+}
+
+/* Ekaya Kit: Planning calendar. The month grid is the one loud thing on the page, and the items carry its color. */
+
+.ek-cal-summary { margin-bottom: 14px; }
+.ek-cal-bar { margin-bottom: 12px; }
+.ek-cal-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ek-cal-nav h2 { margin-left: 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.012em; line-height: 1.2; white-space: nowrap; }
+
+/* One row of filters above what they scope. The category chips are also the legend. */
+.ek-cal-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-left: auto; min-width: 0; }
+.ek-cal-filter {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  min-height: 30px; padding: 3px 10px 3px 9px;
+  border: 1px solid var(--ek-line); border-radius: var(--ek-r-control);
+  background: var(--ek-surface); color: var(--ek-ink);
+  font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.ek-cal-filter:hover { border-color: var(--ek-muted); }
+.ek-cal-filter[aria-pressed="false"] { background: transparent; border-color: var(--ek-line-soft); color: var(--ek-muted); }
+.ek-cal-filter[aria-pressed="false"] .ek-swatch { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ek-swatch); }
+.ek-cal-status { flex: none; width: auto; min-height: 30px; padding: 3px 8px; font-size: 0.8125rem; }
+
+/* ---------- Month grid ---------- */
+
+.ek-cal-month { overflow: hidden; }
+.ek-cal-weekdays, .ek-cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ek-cal-weekdays { border-bottom: 1px solid var(--ek-line-soft); }
+.ek-cal-weekdays span { padding: 7px 10px 6px; color: var(--ek-muted); font-size: 0.8125rem; font-weight: 500; }
+.ek-cal-week + .ek-cal-week { border-top: 1px solid var(--ek-line-soft); }
+.ek-cal-day {
+  position: relative; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  min-height: max(var(--ek-cal-row, 0px), calc(var(--ek-cal-head, 30px) + var(--ek-cal-lanes, 4) * var(--ek-cal-lane, 24px) + var(--ek-cal-foot, 4px)));
+  padding: 4px 4px 0; cursor: pointer;
+}
+.ek-cal-day + .ek-cal-day { border-left: 1px solid var(--ek-line-soft); }
+.ek-cal-day--weekend { background: color-mix(in oklab, var(--ek-sunken) 55%, var(--ek-surface)); }
+.ek-cal-day--out { background: var(--ek-paper); }
+.ek-cal-day:hover:not(:has(button:hover)) { background: color-mix(in oklab, var(--ek-accent) 6%, var(--ek-surface)); }
+.ek-cal-day:focus-visible { outline-offset: -2px; border-radius: 0; }
+.ek-cal-daynum {
+  align-self: flex-start; display: inline-grid; place-items: center; flex: none;
+  min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px;
+  font-size: 0.8125rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ek-cal-day--out .ek-cal-daynum { color: var(--ek-muted); font-weight: 400; }
+.ek-cal-day--out .ek-cal-item, .ek-cal-day--out .ek-cal-dots { opacity: 0.6; }
+.ek-cal-day--today .ek-cal-daynum { background: var(--ek-accent); color: var(--ek-accent-ink); font-weight: 700; }
+
+/* An item: the category is the color at its edge and in its tint, the status is the mark, the title stays in ink. */
+.ek-cal-item {
+  flex: none; min-width: 0; width: 100%; height: 22px;
+  display: flex; align-items: center; gap: 5px; padding: 0 6px 0 8px;
+  border: 0; border-radius: var(--ek-r-chip);
+  background: color-mix(in oklab, var(--ek-cal-color) 15%, var(--ek-surface));
+  box-shadow: inset 3px 0 0 var(--ek-cal-color);
+  color: var(--ek-ink); font-size: 0.78125rem; font-weight: 500; line-height: 22px; text-align: left; white-space: nowrap;
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.ek-cal-item:hover { background: color-mix(in oklab, var(--ek-cal-color) 26%, var(--ek-surface)); }
+.ek-cal-item:focus-visible { outline-offset: 1px; border-radius: var(--ek-r-chip); }
+.ek-cal-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ek-cal-mark, .ek-cal-item .ek-icon { flex: none; width: 12px; height: 12px; }
+.ek-cal-mark { color: color-mix(in oklab, var(--ek-ink) 74%, transparent); }
+.ek-cal-item--done {
+  background: color-mix(in oklab, var(--ek-cal-color) 6%, var(--ek-surface));
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--ek-cal-color) 50%, var(--ek-surface));
+  color: var(--ek-muted);
+}
+.ek-cal-item--done:hover { background: color-mix(in oklab, var(--ek-cal-color) 14%, var(--ek-surface)); }
+.ek-cal-item--dropped { background: transparent; box-shadow: inset 3px 0 0 var(--ek-line); color: var(--ek-muted); }
+.ek-cal-item--dropped:hover { background: var(--ek-sunken); }
+.ek-cal-item--dropped .ek-cal-title { text-decoration: line-through; }
+.ek-cal-item--late .ek-icon { color: var(--ek-danger); }
+.ek-cal-more {
+  flex: none; align-self: flex-start; height: 22px; padding: 0 8px;
+  border: 0; border-radius: var(--ek-r-chip); background: transparent;
+  color: var(--ek-muted); font-size: 0.75rem; font-weight: 600; cursor: pointer;
+}
+.ek-cal-more:hover { background: color-mix(in oklab, var(--ek-ink) 7%, transparent); color: var(--ek-ink); }
+
+/* Dragging: the item you hold floats, and the day it will land on lights up. */
+.ek-cal-item--lifted { opacity: 0.35; }
+.ek-cal-ghost {
+  position: fixed; z-index: 60; pointer-events: none; margin: 0;
+  box-shadow: inset 3px 0 0 var(--ek-cal-color), var(--ek-lift); transform: rotate(1.6deg); cursor: grabbing;
+}
+.ek-cal-day.ek-cal-day--over { background: var(--ek-accent-soft); box-shadow: inset 0 0 0 2px var(--ek-accent); }
+.ek-cal-dragging, .ek-cal-dragging * { cursor: grabbing !important; }
+
+.ek-cal-quiet { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 10px; color: var(--ek-muted); font-size: 0.875rem; }
+
+/* ---------- A day's list, the agenda and the drawer ---------- */
+
+.ek-cal-category, .ek-cal-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ek-cal-state .ek-icon { width: 13px; height: 13px; }
+.ek-cal-state .ek-cal-mark { width: 13px; height: 13px; }
+.ek-cal-state--late { color: var(--ek-danger); font-weight: 600; }
+
+.ek-cal-rows { overflow: hidden; }
+.ek-cal-row {
+  display: grid; gap: 3px; width: 100%; padding: 10px 14px 10px 16px;
+  border: 0; border-top: 1px solid var(--ek-line-soft); background: transparent;
+  box-shadow: inset 3px 0 0 var(--ek-cal-color); color: var(--ek-ink); text-align: left; cursor: pointer;
+}
+.ek-cal-row:first-child { border-top: 0; }
+.ek-cal-row:hover { background: color-mix(in oklab, var(--ek-accent) 5%, var(--ek-surface)); }
+.ek-cal-row:focus-visible { outline-offset: -2px; }
+.ek-cal-row strong { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ek-cal-row > span, .ek-cal-cell > span { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--ek-muted); font-size: 0.8125rem; }
+.ek-cal-daylist { margin-top: 16px; }
+.ek-cal-daylist-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ek-cal-daylist-head h3 { margin-right: auto; font-size: 1rem; font-weight: 650; }
+
+.ek-cal-agenda { display: grid; gap: 20px; max-width: 980px; }
+.ek-cal-agenda h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 650; }
+.ek-cal-overdue h2 .ek-icon { color: var(--ek-danger); }
+.ek-cal-agenda .ek-table { table-layout: fixed; }
+.ek-cal-agenda .ek-table th:first-child { width: 168px; }
+.ek-cal-agenda .ek-table th:nth-child(3) { width: 150px; }
+.ek-cal-agenda .ek-table th:nth-child(4) { width: 270px; }
+.ek-cal-agenda .ek-table strong { font-weight: 600; overflow-wrap: anywhere; }
+.ek-cal-when { display: inline-flex; align-items: center; gap: 8px; color: var(--ek-muted); white-space: nowrap; }
+.ek-cal-cell { display: grid; gap: 3px; }
+.ek-cal-agenda .ek-cal-quiet { margin: 0; }
+
+.ek-cal-flag { margin-bottom: 14px; padding: 3px 9px; font-size: 0.8125rem; white-space: normal; }
+.ek-cal-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 0.875rem; align-items: center; }
+.ek-cal-facts dt { color: var(--ek-muted); }
+.ek-cal-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ek-cal-facts .ek-select, .ek-cal-facts .ek-input { min-height: 30px; padding: 3px 8px; width: auto; max-width: 100%; }
+.ek-cal-section { margin: 18px 0 6px; font-size: 0.9375rem; font-weight: 650; }
+.ek-cal-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ek-cal-meta { margin-top: 18px; color: var(--ek-muted); font-size: 0.8125rem; }
+
+/* ---------- Narrow: seven columns stay, chips become dots, and the day you tap lists below ---------- */
+
+.ek-cal--compact .ek-seg .ek-icon { display: none; }
+.ek-cal--compact .ek-stat { flex: 1 1 0; padding: 8px 10px 9px; }
+.ek-cal--compact .ek-cal-nav { width: 100%; }
+.ek-cal--compact .ek-cal-nav h2 { font-size: 1.125rem; }
+.ek-cal--compact .ek-cal-filters { flex-wrap: nowrap; width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+.ek-cal--compact .ek-cal-weekdays span { padding: 6px 0 5px; text-align: center; font-size: 0.75rem; }
+.ek-cal--compact .ek-cal-day { min-height: 54px; align-items: center; gap: 5px; padding: 6px 0 7px; }
+.ek-cal--compact .ek-cal-daynum { align-self: center; padding: 0; }
+.ek-cal--compact .ek-cal-day[aria-selected="true"] { background: var(--ek-accent-soft); box-shadow: inset 0 0 0 1.5px var(--ek-accent); }
+.ek-cal-dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 7px; }
+.ek-cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ek-cal-color); }
+.ek-cal-dot--done { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ek-cal-color); }
+.ek-cal-dots small { color: var(--ek-muted); font-size: 0.625rem; font-weight: 700; line-height: 1; }
+.ek-cal-late { position: absolute; top: 3px; right: 3px; display: grid; color: var(--ek-danger); }
+.ek-cal-late .ek-icon { width: 10px; height: 10px; }
+.ek-cal--compact .ek-cal-agenda .ek-table th:first-child { width: 96px; }
+.ek-cal--compact .ek-cal-agenda .ek-table th, .ek-cal--compact .ek-cal-agenda .ek-table td { padding-inline: 10px; }
+.ek-cal--compact .ek-cal-when { flex-wrap: wrap; white-space: normal; gap: 2px 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ek-cal-item, .ek-cal-filter, .ek-cal-day { transition: background-color 120ms ease, border-color 120ms ease; }
+  .ek-cal-landed { animation: ek-cal-land 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes ek-cal-land { from { transform: scale(1.04); box-shadow: inset 3px 0 0 var(--ek-cal-color), var(--ek-lift); } }

@@ -19,12 +19,12 @@ export function loadKit() {
     timeout: 30_000,
   });
   for (const name of git("rev-parse", "--local-env-vars").trim().split("\n")) delete env[name];
-  const tree = git("ls-tree", "-rz", "--format=%(objectname)%x09%(path)", tag, "--", "kit/");
+  const tree = git("ls-tree", "-rz", tag, "--", "kit/");
   const tracked = new Set(git("ls-files", "-z", "--", "kit/").split("\0").filter(Boolean));
   const files = new Map();
   for (const entry of tree.split("\0").filter(Boolean)) {
     const tab = entry.indexOf("\t");
-    const expected = entry.slice(0, tab);
+    const [, , expected] = entry.slice(0, tab).split(" ");
     const path = entry.slice(tab + 1);
     if (!tracked.delete(path)) throw new Error(`${path} from ${tag} is not tracked`);
     const bytes = readFileSync(join(root, path));

@@ -36,7 +36,7 @@ test("package: both manifests describe the same plugin", () => {
   assert.equal(portable.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   assert.match(claude.version, /^\d+\.\d+\.\d+$/);
   const core = readFileSync(join(root, "kit/src/core.js"), "utf8");
-  assert.equal(/Ekaya\.version = "([^"]+)"/.exec(core)[1], claude.version, "the kit's version is the plugin's version");
+  assert.equal(/Ekaya\.version = "([^"]+)"/.exec(core)[1], "0.1.0", "kit/ stays kit 0.1.0, the bytes Engine serves; kit changes are Engine's");
 });
 
 test("package: both marketplaces list the plugin folder", () => {
@@ -138,5 +138,5 @@ test("package: the built kit and its file list are current", () => {
   const run = spawnSync(process.execPath, [join(root, "scripts/build-kit.mjs"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   const list = readFileSync(join(root, plugin, "skills/building-apps/references/kit-files.md"), "utf8");
-  assert.ok(list.includes(`/v${claude.version}/kit/`), "kit addresses use this release's tag");
+  assert.ok(list.includes("/v0.1.0/kit/"), "kit addresses use the v0.1.0 tag, which carries kit 0.1.0");
 });

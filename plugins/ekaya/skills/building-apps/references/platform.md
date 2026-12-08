@@ -33,8 +33,8 @@ page or Request that leaves a pattern keeps working.
 
 ## The page
 
-- Served on its own host under a policy that allows the app's own files plus inline scripts and styles. Scripts,
-  fonts, styles and images from other hosts, `eval`, workers, `data:` images and embedding in a frame are blocked.
+- What the page may load is stated by `describe_hosted_app_publishing`. Declare every outside origin the page loads
+  anything from in `external_hosts`; a page built on the pattern and the kit declares none.
 - An app holds at most 500 files of at most 5 MiB each. Allowed types are listed in `publish_app_version`.
 - The page calls only Requests its published version records. Pass every id in `requests` and publish with
   `strict_recording: true` so the list is exact.

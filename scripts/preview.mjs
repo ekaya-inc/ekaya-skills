@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, resolve } from "node:path";
 import { statements, fill, psql, loadRequests, execute } from "./lib/sql.mjs";
 import { build } from "./build-kit.mjs";
+import { csp } from "./lib/csp.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Where a pattern skill keeps its schema.sql, requests.json and index.html. */
@@ -25,10 +26,6 @@ export function skillAssets(skill) {
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
 export const PROJECT_ID = "00000000-0000-4000-8000-00000000e4a7";
-/* The strictest reading of the policy Ekaya serves Hosted Apps with: same-origin and inline scripts and styles,
-   same-origin fetches, fonts and images, nothing else. A page that works here does not depend on a CDN. */
-export const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; " +
-  "img-src 'self'; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'";
 
 /** A stable UUID per (example, request key), so screenshots and tests do not change between runs. */
 export function requestId(example, key) {
@@ -62,12 +59,14 @@ export function prepare(exampleDir, { suffix = "" } = {}) {
     .replaceAll("{{project_id}}", PROJECT_ID)
     .replace(/\{\{request:([A-Za-z_]+)\}\}/g, (_, key) => { const r = requests.find((x) => x.key === key); if (!r) throw new Error(`the app names an unknown request: ${key}`); return r.id; });
   const page = () => fillIds(readFileSync(pagePath, "utf8"));
-  return { dir, name, schema, requests, page, fillIds, base: `/projects/${PROJECT_ID}/apps/${name}/` };
+  // The page policy is Ekaya's, with the origins the example declares in example.json "external_hosts".
+  const policy = csp(config.external_hosts ?? []);
+  return { dir, name, schema, requests, page, fillIds, policy, base: `/projects/${PROJECT_ID}/apps/${name}/` };
 }
 
 export function serve(example, port = 4173) {
   const byId = new Map(example.requests.map((r) => [r.id, r]));
-  const send = (res, status, body, type = "application/json") => { res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+  const send = (res, status, body, type = "application/json") => { res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "Content-Security-Policy": example.policy, "X-Content-Type-Options": "nosniff" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     try {

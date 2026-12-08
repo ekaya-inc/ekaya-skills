@@ -92,6 +92,13 @@ test("package: every skill is valid on every client", () => {
   }
 });
 
+test("package: no skill restates the page policy, which describe_hosted_app_publishing states", () => {
+  const directives = /\b(default|script|style|img|font|connect|media|worker|object|frame|child)-src\b|\b(frame-ancestors|base-uri|form-action)\b|unsafe-inline|Content-Security-Policy/i;
+  for (const file of walk(`${plugin}/skills`).filter((f) => f.endsWith(".md"))) {
+    assert.doesNotMatch(readFileSync(join(root, file), "utf8"), directives, `${file}: names a page-policy directive`);
+  }
+});
+
 test("package: the skill table names skills that exist", () => {
   const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
   const named = [...body.matchAll(/\| `([a-z-]+)` \|/g)].map((m) => m[1]);

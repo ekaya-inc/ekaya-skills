@@ -69,8 +69,8 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 
 ## The page
 
-- The kit is the design. Do not restyle it, add a CSS framework, or load anything from another host: the page's
-  policy blocks scripts, fonts and images from other origins, so everything the page loads is a file in the app.
+- The kit is the design. Do not restyle it, add a CSS framework, or load anything from another host: the kit's
+  files go into the app, so the people who open it load nothing from outside Ekaya.
 - Keep the kit's look as it is. Only when the person names a brand color, call
   `Ekaya.theme.accent("#hex", "#hexForDark")` after the kit loads; the accent is the one thing that changes.
 - Text from data goes in with `textContent` (the kit's `h()` does this), never `innerHTML`.
@@ -86,7 +86,7 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 | A `WITH` clause or a second statement in a write | One statement; see `references/platform.md` |
 | Loading data on every tab switch, or polling | One read, then apply changes locally |
 | Seeding sample data into the person's Project | Import their real data, or start empty |
-| `<script src="https://cdn...">` | Kit files staged into the app |
+| A library or font from another host | The kit's files, as `references/kit-files.md` says |
 
 `references/platform.md` lists the platform rules behind these. `references/kit.md` documents the kit for pages that
 no pattern covers.

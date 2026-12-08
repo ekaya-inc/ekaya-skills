@@ -19,7 +19,7 @@ let port = 4400;
 async function withExample(dir, fn) {
   const example = prepare(join(root, dir));
   const server = await serve(example, ++port);
-  try { await fn(`http://127.0.0.1:${port}/`); } finally { server.close(); }
+  try { await fn(`http://127.0.0.1:${port}${example.base}`); } finally { server.close(); }
 }
 
 async function open(browser, url, options = {}, ready = "true") {

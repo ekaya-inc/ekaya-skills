@@ -72,7 +72,8 @@ returned with the counts you expected and tell the person about any difference.
 
 ## The page: `assets/index.html`
 
-Copy it, change the words, and put each Request id where it says `{{request:<key>}}`. The config:
+Copy it, change the words, put each Request id where it says `{{request:<key>}}`, and the kit's path where it says
+`{{kit}}` (`building-apps` has both steps). The config:
 
 | Option | Meaning |
 | --- | --- |

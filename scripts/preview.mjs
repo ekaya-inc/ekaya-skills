@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, resolve } from "node:path";
 import { statements, fill, psql, loadRequests, execute } from "./lib/sql.mjs";
-import { build } from "./build-kit.mjs";
+import { build, KIT_BASE } from "./build-kit.mjs";
 import { csp } from "./lib/csp.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,9 +54,11 @@ export function prepare(exampleDir, { suffix = "" } = {}) {
   const requests = loadRequests(join(assets, "requests.json"), config.tokens || {}).map((r) => ({ ...r, id: requestId(name, r.key) }));
   // The example's own index.html wins; otherwise the page is the skill's template, the same file an assistant copies.
   const pagePath = existsSync(join(dir, "index.html")) ? join(dir, "index.html") : join(assets, "index.html");
-  // {{project_id}} and {{request:<key>}} stand for the ids an app gets once it is built; fill them in any page or script.
+  // {{project_id}} and {{request:<key>}} stand for the ids an app gets once it is built, and {{kit}} for where the
+  // kit sits in the app; fill them in any page or script.
   const fillIds = (text) => text
     .replaceAll("{{project_id}}", PROJECT_ID)
+    .replaceAll("{{kit}}", KIT_BASE)
     .replace(/\{\{request:([A-Za-z_]+)\}\}/g, (_, key) => { const r = requests.find((x) => x.key === key); if (!r) throw new Error(`the app names an unknown request: ${key}`); return r.id; });
   const page = () => fillIds(readFileSync(pagePath, "utf8"));
   // The page policy is Ekaya's, with the origins the example declares in example.json "external_hosts".
@@ -92,10 +94,13 @@ export function serve(example, port = 4173) {
       if (!url.pathname.startsWith(example.base)) return send(res, 404, "Not found", "text/plain");
       const rel = "/" + url.pathname.slice(example.base.length);
       if (rel === "/" || rel === "/index.html") return send(res, 200, example.page(), TYPES[".html"]);
-      if (rel === "/kit/ekaya-kit.css") return send(res, 200, build("css"), TYPES[".css"]);
-      if (rel === "/kit/ekaya-kit.js") return send(res, 200, build("js"), TYPES[".js"]);
-      const base = rel.startsWith("/kit/") ? root : example.dir;
-      const path = normalize(join(base, decodeURIComponent(rel)));
+      // The kit is served from this repository's kit/, at KIT_BASE in the app, the way a page's {{kit}} is filled.
+      const kit = "/" + KIT_BASE;
+      if (rel === kit + "ekaya-kit.css") return send(res, 200, build("css"), TYPES[".css"]);
+      if (rel === kit + "ekaya-kit.js") return send(res, 200, build("js"), TYPES[".js"]);
+      const inKit = rel.startsWith(kit);
+      const base = inKit ? join(root, "kit") : example.dir;
+      const path = normalize(join(base, decodeURIComponent(inKit ? rel.slice(kit.length) : rel)));
       if (!path.startsWith(base) || !existsSync(path) || !statSync(path).isFile()) return send(res, 404, "Not found", "text/plain");
       const own = base === example.dir && [".html", ".js"].includes(extname(path));
       send(res, 200, own ? example.fillIds(readFileSync(path, "utf8")) : readFileSync(path), TYPES[extname(path)] || "application/octet-stream");

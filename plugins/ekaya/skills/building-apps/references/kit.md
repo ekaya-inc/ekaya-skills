@@ -4,9 +4,9 @@ One stylesheet, one script, a font and, for charts, Apache ECharts. The patterns
 pieces for a page no pattern covers.
 
 ```html
-<link rel="stylesheet" href="kit/ekaya-kit.css">
-<script src="kit/vendor/echarts.min.js"></script>   <!-- only on pages with charts, before the kit -->
-<script src="kit/ekaya-kit.js"></script>
+<link rel="stylesheet" href="{{kit}}ekaya-kit.css">
+<script src="{{kit}}vendor/echarts.min.js"></script>   <!-- only on pages with charts, before the kit -->
+<script src="{{kit}}ekaya-kit.js"></script>
 ```
 
 ## Patterns

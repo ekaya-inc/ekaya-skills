@@ -99,6 +99,17 @@ test("package: no skill restates the page policy, which describe_hosted_app_publ
   }
 });
 
+test("package: every page template links the kit through {{kit}}, the one value that says where the kit is", () => {
+  const templates = walk(`${plugin}/skills`).filter((f) => f.endsWith("/assets/index.html"));
+  assert.ok(templates.length >= 5);
+  for (const file of templates) {
+    const page = readFileSync(join(root, file), "utf8");
+    assert.match(page, /href="\{\{kit\}\}ekaya-kit\.css"/, `${file}: the stylesheet comes from {{kit}}`);
+    assert.match(page, /src="\{\{kit\}\}ekaya-kit\.js"/, `${file}: the script comes from {{kit}}`);
+    assert.doesNotMatch(page, /(href|src)="(\.?\/)?(kit|_ekaya)\//, `${file}: no kit path written out`);
+  }
+});
+
 test("package: the skill table names skills that exist", () => {
   const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
   const named = [...body.matchAll(/\| `([a-z-]+)` \|/g)].map((m) => m[1]);

@@ -45,5 +45,5 @@ One active day per person per period is enough. When importing a long history, s
 
 Options: `title`, `subtitle`, `noun`, `labels: { kept }` (the words for staying, such as "Still subscribed"),
 `grains` (the first is shown on load), `periods: { month, week }`, `segment: { label, all }`, `compareAt` (the
-period the headline numbers use, 3 by default), and `requests: { retention }`. The page loads
-`kit/vendor/echarts.min.js`, so stage the chart files too.
+period the headline numbers use, 3 by default), and `requests: { retention }`. The page draws
+charts, so stage the chart files too.

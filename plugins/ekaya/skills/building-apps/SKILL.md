@@ -44,8 +44,8 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 5. Requests: create each entry of the pattern's `requests.json` with `create_approved_query`. Replace every
    `[[name]]` with the value for this instance, pass `parameters` and `max_affected_rows` as given, tag each with the
    file's tags, and keep each returned id.
-6. Page: copy the pattern's `index.html`, change the words to the person's, and put each Request id where the
-   page says `{{request:<key>}}`.
+6. Page: copy the pattern's `index.html`, change the words to the person's, put each Request id where the page
+   says `{{request:<key>}}`, and the kit's path from `references/kit-files.md` where it says `{{kit}}`.
 7. Kit: stage the kit files into the app (`references/kit-files.md`).
 8. Publish: read `describe_hosted_app_publishing` once, then `publish_app_version` with the page, `application_id` on
    the first publication, every Request id in `requests`, and `strict_recording: true`. Check each kit file's
@@ -87,6 +87,7 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 | Loading data on every tab switch, or polling | One read, then apply changes locally |
 | Seeding sample data into the person's Project | Import their real data, or start empty |
 | A library or font from another host | The kit's files, as `references/kit-files.md` says |
+| A `{{…}}` left in the published page | Fill every one: Request ids, and the kit's path |
 
 `references/platform.md` lists the platform rules behind these. `references/kit.md` documents the kit for pages that
 no pattern covers.

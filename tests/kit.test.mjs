@@ -20,27 +20,31 @@ async function kitLoader(dir) {
   return loadKit;
 }
 
-async function kitCheckout(t) {
+async function kitCheckout(t, env = gitEnv) {
   const scratch = mkdtempSync(join(tmpdir(), "ekaya-kit-"));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const dir = join(scratch, "source");
-  const git = (...args) => execFileSync("git", ["-c", "commit.gpgSign=false", "-c", "tag.gpgSign=false", ...args], {
-    cwd: dir,
-    encoding: "utf8",
-    env: gitEnv,
-    timeout: 60_000,
-  });
+  const hooks = join(scratch, "hooks");
+  const git = (...args) => execFileSync("git",
+    ["-c", `core.hooksPath=${hooks}`, "-c", "commit.gpgSign=false", "-c", "tag.gpgSign=false", ...args], {
+      cwd: dir,
+      encoding: "utf8",
+      env,
+      timeout: 60_000,
+    });
   mkdirSync(dir);
+  mkdirSync(hooks);
   git("init", "--quiet", "--object-format=sha1", "--initial-branch=main");
   assert.equal(git("rev-parse", "--show-toplevel").trimEnd(), realpathSync(dir));
   mkdirSync(join(dir, "scripts/lib"), { recursive: true });
   mkdirSync(join(dir, "kit/src"), { recursive: true });
-  for (const path of ["scripts/build-kit.mjs", "scripts/lib/kit.mjs"]) {
+  const files = [".gitattributes", "scripts/build-kit.mjs", "scripts/lib/kit.mjs"];
+  for (const path of files) {
     copyFileSync(new URL(`../${path}`, import.meta.url), join(dir, path));
   }
   writeFileSync(join(dir, "kit/src/core.js"), 'Ekaya.version = "0.1.0";\n');
   writeFileSync(join(dir, "kit/ekaya-kit.js"), "// Frozen kit.\n");
-  git("add", "--", "kit/src/core.js", "kit/ekaya-kit.js", "scripts/build-kit.mjs", "scripts/lib/kit.mjs");
+  git("add", "--", ...files, "kit/src/core.js", "kit/ekaya-kit.js");
   git("-c", "user.name=Kit Test", "-c", "user.email=kit@example.com", "commit", "--quiet", "-m", "Freeze the kit");
   return { dir, scratch, git, loadKit: await kitLoader(dir) };
 }
@@ -69,13 +73,27 @@ test("kit: a branch cannot stand in for the frozen tag", async (t) => {
   assert.throws(loadKit, /refs\/tags\/v0\.1\.0/);
 });
 
-test("kit: a shallow checkout can load the kit from the tag", async (t) => {
+test("kit: a shallow checkout with core.autocrlf=true can load the kit from the tag", async (t) => {
   const { dir, scratch, git } = await kitCheckout(t);
   git("tag", tag);
   const shallow = join(scratch, "shallow");
-  git("-c", "advice.detachedHead=false", "clone", "--quiet", "--depth=1", "--branch", tag, pathToFileURL(dir).href, shallow);
+  git("-c", "core.autocrlf=true", "-c", "advice.detachedHead=false", "clone",
+    "--quiet", "--depth=1", "--branch", tag, pathToFileURL(dir).href, shallow);
   const loadKit = await kitLoader(shallow);
   assert.equal(loadKit().get("ekaya-kit.js").toString(), "// Frozen kit.\n");
+});
+
+test("kit: fixture commits are isolated from global hooks", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "ekaya-kit-global-git-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const hooks = join(dir, "hooks");
+  const config = join(dir, "gitconfig");
+  mkdirSync(hooks);
+  writeFileSync(join(hooks, "commit-msg"), "#!/bin/sh\necho 'Global hook rejects this commit' >&2\nexit 1\n", { mode: 0o755 });
+  execFileSync("git", ["config", "--file", config, "core.hooksPath", hooks], { env: gitEnv, timeout: 60_000 });
+
+  const { git } = await kitCheckout(t, { ...gitEnv, GIT_CONFIG_GLOBAL: config });
+  assert.equal(git("log", "-1", "--format=%s").trimEnd(), "Freeze the kit");
 });
 
 test("kit: an extra tracked file is rejected", async (t) => {

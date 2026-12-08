@@ -47,7 +47,7 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 6. Page: copy the pattern's `index.html`, change the words to the person's, put each Request id where the page
    says `{{request:<key>}}`, and put the kit base from `references/kit.md` where it says `{{kit}}`.
 7. Publish: read `describe_hosted_app_publishing`, then use `publish_app_version` with the page and every Request id.
-   Enable strict recording and follow the tool's instructions for the first publication.
+   On the first publication, pass the Application from step 2 as `application_id`. Enable strict recording.
 8. Give the person the app's address. Sharing it is their decision: offer `set_app_access` and explain what the Role
    will be able to read and change.
 
@@ -67,7 +67,8 @@ is more specific than this skill. If no Ekaya tool is available, tell the person
 
 ## The page
 
-- Use the kit's styles and components for the page. Ekaya serves the kit to every app.
+- The kit is the design. Do not restyle it, add a CSS framework, or load anything from another host. Ekaya serves
+  the kit to every app, so the people who open it load nothing from outside Ekaya.
 - Keep the kit's look as it is. Only when the person names a brand color, call
   `Ekaya.theme.accent("#hex", "#hexForDark")` after the kit loads; the accent is the one thing that changes.
 - Text from data goes in with `textContent` (the kit's `h()` does this), never `innerHTML`.

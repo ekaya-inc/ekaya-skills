@@ -146,11 +146,12 @@ test("package: the built kit is current", () => {
 test("package: the skills use the versioned platform kit", () => {
   assert.equal(KIT_BASE, "_ekaya/kit/0.1.0/");
   const locations = [];
-  for (const file of walk(`${plugin}/skills`).filter((path) => path.endsWith(".md"))) {
+  for (const file of walk(`${plugin}/skills`)) {
     assert.ok(!file.endsWith("/kit-files.md"), `${file}: remove the staging reference`);
     const text = readFileSync(join(root, file), "utf8");
-    assert.doesNotMatch(text, /kit-files\.md|\bstag(?:e[ds]?|ing)\s+(?:the\s+)?kit\b/i, `${file}: use the platform kit`);
-    if (text.includes(`\`${KIT_BASE}\``)) locations.push(file);
+    assert.doesNotMatch(text, /kit-files\.md|\bstag(?:e[ds]?|ing)\s+(?:[\w*-]+\s+)*[`*]*(?:kit\b|chart\s+files?\b)/i, `${file}: use the platform kit`);
+    assert.doesNotMatch(text, /raw\.githubusercontent\.com\/ekaya-inc\/ekaya-skills\/[^\s`"'<>]+\/kit\//i, `${file}: link to the platform kit`);
+    if (file.endsWith(".md") && text.includes(`\`${KIT_BASE}\``)) locations.push(file);
   }
   assert.deepEqual(locations, [`${plugin}/skills/building-apps/references/kit.md`]);
 });

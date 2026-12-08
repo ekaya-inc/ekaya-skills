@@ -47,4 +47,4 @@ Run `saveStages` with the agreed stages right after creating the Requests. To br
 
 Options: `title`, `subtitle`, `noun`, `outcome`, `currency` (leave out to hide spend), `range` (`"30d"`, `"90d"`,
 `"year"` or `"all"`, the one shown first), `channels` (optional list that fixes the color order), and
-`requests: { flows }`. The page draws charts, so stage the chart files too.
+`requests: { flows }`.

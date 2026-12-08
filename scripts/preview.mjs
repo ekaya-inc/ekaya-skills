@@ -71,9 +71,28 @@ export function serve(example, port = 4173) {
   const kit = loadKit();
   const byId = new Map(example.requests.map((r) => [r.id, r]));
   const send = (res, status, body, type = "application/json") => { res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "Content-Security-Policy": example.policy, "X-Content-Type-Options": "nosniff" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+  const appPathFor = (path) => path.startsWith(example.base) ? path.slice(example.base.length) : null;
+  const kitPathFor = (path) => {
+    const relative = appPathFor(path) ?? path.slice(1);
+    return relative.startsWith(KIT_PREFIX) ? relative : null;
+  };
   const server = createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
     try {
+      const rawPath = req.url.split(/[?#]/, 1)[0].replace(/^https?:\/\/[^/\\]*/i, "");
+      const pathWithSlashes = rawPath.replace(/\\|%2f|%5c/gi, "/");
+      const url = new URL(req.url, "http://localhost");
+      // Reserve the kit route before and after URL normalization, which can move a path into or out of it.
+      const kitPath = kitPathFor(pathWithSlashes) ?? kitPathFor(url.pathname);
+      if (kitPath !== null) {
+        const hasDotSegment = /(?:^|\/)(?:\.|%2e){1,2}(?=\/|$)/i.test(rawPath);
+        if (pathWithSlashes !== rawPath || hasDotSegment || (req.method !== "GET" && req.method !== "HEAD")) {
+          return send(res, 404, "Not found", "text/plain");
+        }
+        const file = kitPath.slice(KIT_BASE.length);
+        const bytes = kitPath.startsWith(KIT_BASE) && kit.get(file);
+        if (!bytes) return send(res, 404, "Not found", "text/plain");
+        return send(res, 200, bytes, TYPES[extname(file)] || "application/octet-stream");
+      }
       const api = /^\/api\/data\/v1\/projects\/[^/]+\/(catalog|requests\/([^/]+)\/execute)$/.exec(url.pathname);
       if (api && api[1] === "catalog") return send(res, 200, { requests: example.requests.map((r) => ({ id: r.id, name: r.name, kind: r.effect === "read" ? "query" : "action" })) });
       if (api && req.method === "POST") {
@@ -90,14 +109,7 @@ export function serve(example, port = 4173) {
         });
         return;
       }
-      const appPath = url.pathname.startsWith(example.base) ? url.pathname.slice(example.base.length) : null;
-      const kitPath = appPath ?? url.pathname.slice(1);
-      if (kitPath.startsWith(KIT_PREFIX)) {
-        const file = kitPath.slice(KIT_BASE.length);
-        const bytes = kitPath.startsWith(KIT_BASE) && kit.get(file);
-        if (!bytes || (req.method !== "GET" && req.method !== "HEAD")) return send(res, 404, "Not found", "text/plain");
-        return send(res, 200, bytes, TYPES[extname(file)] || "application/octet-stream");
-      }
+      const appPath = appPathFor(url.pathname);
       // The app lives at /projects/{project}/apps/{name}/, as on Ekaya, so relative links and the kit's
       // project lookup behave the same; the bare root redirects there.
       if (url.pathname === "/" || url.pathname === "/index.html") { res.writeHead(302, { Location: example.base }); return res.end(); }

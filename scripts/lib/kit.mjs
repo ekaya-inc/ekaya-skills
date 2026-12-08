@@ -10,13 +10,15 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 export function loadKit() {
   // PLAN task 1 switches this check to the vendored hosted-app-kit.json. Until then, the local tag pins the files.
   const tag = `refs/tags/v${kitVersion()}`;
+  const env = { ...process.env, GIT_NO_LAZY_FETCH: "1" };
   const git = (...args) => execFileSync("git", args, {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+    env,
     stdio: ["ignore", "pipe", "pipe"],
     timeout: 30_000,
   });
+  for (const name of git("rev-parse", "--local-env-vars").trim().split("\n")) delete env[name];
   const tree = git("ls-tree", "-rz", "--format=%(objectname)%x09%(path)", tag, "--", "kit/");
   const tracked = new Set(git("ls-files", "-z", "--", "kit/").split("\0").filter(Boolean));
   const files = new Map();

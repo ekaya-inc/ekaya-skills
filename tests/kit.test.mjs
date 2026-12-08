@@ -5,6 +5,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { loadKit } from "../scripts/lib/kit.mjs";
 
 const tag = "v0.1.0";
 const localGitVars = execFileSync("git", ["rev-parse", "--local-env-vars"], {
@@ -16,27 +17,14 @@ for (const name of localGitVars) delete gitEnv[name];
 
 async function kitLoader(dir) {
   const { loadKit } = await import(pathToFileURL(join(dir, "scripts/lib/kit.mjs")));
-  return () => {
-    // loadKit reads process.env when it spawns Git. Restore it after this synchronous call.
-    const inherited = {};
-    for (const name of localGitVars) {
-      if (process.env[name] === undefined) continue;
-      inherited[name] = process.env[name];
-      delete process.env[name];
-    }
-    try {
-      return loadKit();
-    } finally {
-      Object.assign(process.env, inherited);
-    }
-  };
+  return loadKit;
 }
 
 async function kitCheckout(t) {
   const scratch = mkdtempSync(join(tmpdir(), "ekaya-kit-"));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const dir = join(scratch, "source");
-  const git = (...args) => execFileSync("git", args, {
+  const git = (...args) => execFileSync("git", ["-c", "commit.gpgSign=false", "-c", "tag.gpgSign=false", ...args], {
     cwd: dir,
     encoding: "utf8",
     env: gitEnv,
@@ -56,6 +44,24 @@ async function kitCheckout(t) {
   git("-c", "user.name=Kit Test", "-c", "user.email=kit@example.com", "commit", "--quiet", "-m", "Freeze the kit");
   return { dir, scratch, git, loadKit: await kitLoader(dir) };
 }
+
+test("kit: the loader verifies its own checkout with another Git repository in the environment", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "ekaya-kit-git-env-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  execFileSync("git", ["init", "--quiet", dir], { env: gitEnv, timeout: 60_000 });
+
+  for (const [name, value] of Object.entries({ GIT_DIR: join(dir, ".git"), GIT_WORK_TREE: dir })) {
+    const previous = process.env[name];
+    t.after(() => {
+      if (previous === undefined) delete process.env[name];
+      else process.env[name] = previous;
+    });
+    process.env[name] = value;
+  }
+
+  const bytes = readFileSync(new URL("../kit/ekaya-kit.js", import.meta.url));
+  assert.deepEqual(loadKit().get("ekaya-kit.js"), bytes);
+});
 
 test("kit: a branch cannot stand in for the frozen tag", async (t) => {
   const { git, loadKit } = await kitCheckout(t);

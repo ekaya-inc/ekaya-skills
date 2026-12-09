@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join, normalize, extname, resolve } from "node:path";
+import { dirname, join, normalize, extname, resolve, sep } from "node:path";
 import { statements, fill, psql, loadRequests, execute } from "./lib/sql.mjs";
 import { KIT_BASE, KIT_PREFIX } from "./build-kit.mjs";
 import { loadKit } from "./lib/kit.mjs";
@@ -115,8 +115,20 @@ export function serve(example, port = 4173) {
       if (url.pathname === "/" || url.pathname === "/index.html") { res.writeHead(302, { Location: example.base }); return res.end(); }
       if (appPath === null) return send(res, 404, "Not found", "text/plain");
       if (appPath === "" || appPath === "index.html") return send(res, 200, example.page(), TYPES[".html"]);
-      const path = normalize(join(example.dir, decodeURIComponent(appPath)));
-      if (!path.startsWith(example.dir) || !existsSync(path) || !statSync(path).isFile()) return send(res, 404, "Not found", "text/plain");
+      // An app's own file, from its folder only. Reserve encoded slashes the way the kit route does, so a path that
+      // the URL parser cannot see through cannot escape here; a decoded dot segment is refused outright; and the
+      // folder test needs the separator, so a sibling folder whose name starts with this app's name stays out.
+      if (/%2f|%5c/i.test(appPath)) return send(res, 404, "Not found", "text/plain");
+      let requested;
+      try {
+        requested = decodeURIComponent(appPath);
+      } catch { // A malformed escape is a bad request for a file, not a server error.
+        return send(res, 404, "Not found", "text/plain");
+      }
+      const segments = requested.split("/");
+      if (segments.some((segment) => segment === "." || segment === "..")) return send(res, 404, "Not found", "text/plain");
+      const path = normalize(join(example.dir, requested));
+      if (!path.startsWith(example.dir + sep) || !existsSync(path) || !statSync(path).isFile()) return send(res, 404, "Not found", "text/plain");
       const own = [".html", ".js"].includes(extname(path));
       send(res, 200, own ? example.fillIds(readFileSync(path, "utf8")) : readFileSync(path), TYPES[extname(path)] || "application/octet-stream");
     } catch (error) { send(res, 500, { error: "server_error", message: String(error.message || error) }); }

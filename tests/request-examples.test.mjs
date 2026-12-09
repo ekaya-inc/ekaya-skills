@@ -15,7 +15,7 @@ const skip = postgresAvailable();
 
 test("EXPLAIN rejects a malformed typed Request sample", { skip }, () => {
   const sql = bind("SELECT {{id}}", [{ name: "id", type: "uuid" }], { id: "not-a-uuid" });
-  assert.throws(() => psql(`EXPLAIN ${sql};`), /invalid input syntax for type uuid/);
+  assert.throws(() => psql(`\\set VERBOSITY sqlstate\nEXPLAIN ${sql};`), /\b22P02$/);
 });
 
 for (const path of globSync("plugins/ekaya/skills/*/assets/requests.json", { cwd: root }).sort()) {

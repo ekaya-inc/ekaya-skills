@@ -77,21 +77,25 @@ function checkJson(value, schema, where) {
   }
 }
 
-function checkExample(value, type, schema, where) {
+function isCalendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-")) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function checkSample(value, type, schema, where) {
   const isString = typeof value === "string";
   switch (type) {
     case "uuid":
       assert.ok(isString && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value), `${where}: expected a UUID`);
       break;
-    case "date": {
-      const date = new Date(isString ? value : NaN);
-      assert.ok(isString && /^\d{4}-\d{2}-\d{2}$/.test(value) && !value.startsWith("0000-") &&
-        Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value, `${where}: expected a calendar date (YYYY-MM-DD)`);
+    case "date":
+      assert.ok(isString && isCalendarDate(value), `${where}: expected a calendar date (YYYY-MM-DD)`);
       break;
-    }
     case "timestamp":
     case "timestamptz":
-      assert.ok(isString && Number.isFinite(Date.parse(value)), `${where}: expected a parseable timestamp`);
+      assert.ok(isString && isCalendarDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value)),
+        `${where}: expected a parseable timestamp starting with a calendar date (YYYY-MM-DD)`);
       break;
     case "integer":
       assert.ok(Number.isInteger(value), `${where}: expected an integer`);
@@ -110,7 +114,7 @@ function checkExample(value, type, schema, where) {
       break;
     default:
       assert.ok(type.endsWith("[]") && Array.isArray(value), `${where}: expected a ${type} array`);
-      value.forEach((item, index) => checkExample(item, type.slice(0, -2), undefined, `${where}[${index}]`));
+      value.forEach((item, index) => checkSample(item, type.slice(0, -2), undefined, `${where}[${index}]`));
   }
 }
 
@@ -161,7 +165,7 @@ for (const name of patterns) {
     }
   });
 
-  test(`${name}: required parameters have sample values and all examples are valid`, () => {
+  test(`${name}: required parameters have sample values and all examples and defaults are valid`, () => {
     for (const request of file.requests) {
       for (const parameter of request.parameters ?? []) {
         const where = `${name}/${request.key}/${parameter.name}`;
@@ -169,9 +173,12 @@ for (const name of patterns) {
           assert.ok(parameter.example != null || parameter.default != null, `${where}: required parameter has no example or default`);
         }
         if (parameter.type === "json") checkSchema(parameter.schema, where);
-        if (Object.hasOwn(parameter, "example")) {
-          checkExample(parameter.example, parameter.type, parameter.schema, where);
-          if (parameter.enum) assert.ok(parameter.enum.includes(parameter.example), `${where}: example must be in the parameter enum`);
+        for (const field of ["example", "default"]) {
+          if (!Object.hasOwn(parameter, field)) continue;
+          const value = parameter[field];
+          const sample = `${where} ${field}`;
+          checkSample(value, parameter.type, parameter.schema, sample);
+          if (parameter.enum) assert.ok(parameter.enum.includes(value), `${sample}: must be in the parameter enum`);
         }
       }
     }

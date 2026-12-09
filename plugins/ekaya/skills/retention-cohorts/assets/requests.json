@@ -45,7 +45,8 @@
         {
           "name": "member_key",
           "type": "string",
-          "description": "A stable id for the person, such as a customer id or an email address"
+          "description": "A stable id for the person, such as a customer id or an email address",
+          "example": "cust-2603-starter-001"
         },
         {
           "name": "joined_on",
@@ -72,7 +73,8 @@
         {
           "name": "member_key",
           "type": "string",
-          "description": "The person, by the id they were added with"
+          "description": "The person, by the id they were added with",
+          "example": "cust-2603-starter-001"
         },
         {
           "name": "active_on",
@@ -94,6 +96,13 @@
           "name": "members",
           "type": "json",
           "description": "The people, at most 500",
+          "example": [
+            {
+              "member_key": "cust-2603-starter-001",
+              "joined_on": "2026-03-12",
+              "segment": "Starter"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -136,6 +145,12 @@
           "name": "days",
           "type": "json",
           "description": "The active days, at most 500",
+          "example": [
+            {
+              "member_key": "cust-2603-starter-001",
+              "active_on": "2026-04-09"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,

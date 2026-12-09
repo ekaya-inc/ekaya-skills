@@ -12,7 +12,7 @@
     {
       "key": "calendar",
       "name": "[[calendar_name]]: read the calendar",
-      "description": "The [[calendar_name]] calendar for a range of days in one answer: every item in the range that is not archived, with its category and status, and also every item dated before today whose status is still open (those are overdue), whatever the range. A category and status pair with no such item is one row with no item, so the answer always lists every category and every status.",
+      "description": "The [[calendar_name]] for a range of days in one answer: every item in the range that is not archived, with its category and status, and also every item dated before today whose status is still open (those are overdue), whatever the range. A category and status pair with no such item is one row with no item, so the answer always lists every category and every status.",
       "effect": "read",
       "sql": "SELECT c.category_key, c.name AS category_name, c.position AS category_position,\n       s.status_key, s.name AS status_name, s.position AS status_position, s.kind AS status_kind,\n       i.id, i.title, i.on_date, i.notes, i.url, i.created_at, i.updated_at\nFROM calendar_categories c\nJOIN calendar_statuses s ON s.calendar_key = c.calendar_key\nLEFT JOIN calendar_items i\n  ON i.calendar_key = c.calendar_key AND i.category_key = c.category_key AND i.status_key = s.status_key\n AND i.archived_at IS NULL\n AND ((i.on_date >= {{from}}::date AND i.on_date <= {{to}}::date)\n      OR (s.kind = 'open' AND i.on_date < {{today}}::date))\nWHERE c.calendar_key = '[[calendar_key]]'\nORDER BY i.on_date, i.created_at, i.id, c.position, s.position",
       "parameters": [
@@ -39,7 +39,7 @@
     {
       "key": "addItem",
       "name": "[[calendar_name]]: add an item",
-      "description": "Adds one dated item to the [[calendar_name]] calendar, in a category and a status, and returns it.",
+      "description": "Adds one dated item to the [[calendar_name]], in a category and a status, and returns it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO calendar_items (calendar_key, title, on_date, category_key, status_key, notes, url)\nVALUES ('[[calendar_key]]', {{title}}, {{on_date}}, {{category_key}}, {{status_key}}, {{notes}}, {{url}})\nRETURNING id, title, on_date, category_key, status_key, notes, url, created_at, updated_at",
@@ -47,22 +47,26 @@
         {
           "name": "title",
           "type": "string",
-          "description": "What it is, in a few words"
+          "description": "What it is, in a few words",
+          "example": "Pricing guide launch email"
         },
         {
           "name": "on_date",
           "type": "date",
-          "description": "The day it is planned for"
+          "description": "The day it is planned for",
+          "example": "2026-03-11"
         },
         {
           "name": "category_key",
           "type": "string",
-          "description": "The category it belongs to"
+          "description": "The category it belongs to",
+          "example": "newsletter"
         },
         {
           "name": "status_key",
           "type": "string",
-          "description": "The status it starts in"
+          "description": "The status it starts in",
+          "example": "scheduled"
         },
         {
           "name": "notes",
@@ -81,7 +85,7 @@
     {
       "key": "editItem",
       "name": "[[calendar_name]]: edit an item",
-      "description": "Changes the title, day, category, notes and link of one item on the [[calendar_name]] calendar and returns it. Its status is changed with its own Request.",
+      "description": "Changes the title, day, category, notes and link of one item on the [[calendar_name]] and returns it. Its status is changed with its own Request.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE calendar_items\nSET title = {{title}}, on_date = {{on_date}}, category_key = {{category_key}}, notes = {{notes}}, url = {{url}},\n    updated_at = now()\nWHERE id = {{item_id}} AND calendar_key = '[[calendar_key]]' AND archived_at IS NULL\nRETURNING id, title, on_date, category_key, status_key, notes, url, created_at, updated_at",
@@ -89,22 +93,26 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "title",
           "type": "string",
-          "description": "What it is, in a few words"
+          "description": "What it is, in a few words",
+          "example": "Pricing guide release email"
         },
         {
           "name": "on_date",
           "type": "date",
-          "description": "The day it is planned for"
+          "description": "The day it is planned for",
+          "example": "2026-03-11"
         },
         {
           "name": "category_key",
           "type": "string",
-          "description": "The category it belongs to"
+          "description": "The category it belongs to",
+          "example": "newsletter"
         },
         {
           "name": "notes",
@@ -123,7 +131,7 @@
     {
       "key": "moveItem",
       "name": "[[calendar_name]]: move an item to another day",
-      "description": "Reschedules one item of the [[calendar_name]] calendar and returns it. It changes nothing if the item is no longer on the day the caller saw it on.",
+      "description": "Reschedules one item of the [[calendar_name]] and returns it. It changes nothing if the item is no longer on the day the caller saw it on.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE calendar_items\nSET on_date = {{to_date}}, updated_at = now()\nWHERE id = {{item_id}} AND calendar_key = '[[calendar_key]]' AND on_date = {{from_date}} AND archived_at IS NULL\nRETURNING id, title, on_date, category_key, status_key, notes, url, created_at, updated_at",
@@ -131,24 +139,27 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "from_date",
           "type": "date",
-          "description": "The day the caller saw the item on"
+          "description": "The day the caller saw the item on",
+          "example": "2026-03-11"
         },
         {
           "name": "to_date",
           "type": "date",
-          "description": "The day to move it to"
+          "description": "The day to move it to",
+          "example": "2026-03-12"
         }
       ]
     },
     {
       "key": "setStatus",
       "name": "[[calendar_name]]: set an item's status",
-      "description": "Moves one item of the [[calendar_name]] calendar to another status, for example from drafted to published, and returns it.",
+      "description": "Moves one item of the [[calendar_name]] to another status, for example from drafted to published, and returns it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE calendar_items\nSET status_key = {{status_key}}, updated_at = now()\nWHERE id = {{item_id}} AND calendar_key = '[[calendar_key]]' AND archived_at IS NULL\nRETURNING id, title, on_date, category_key, status_key, notes, url, created_at, updated_at",
@@ -156,19 +167,21 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "status_key",
           "type": "string",
-          "description": "The status to give it"
+          "description": "The status to give it",
+          "example": "published"
         }
       ]
     },
     {
       "key": "archiveItem",
       "name": "[[calendar_name]]: archive an item",
-      "description": "Takes one item off the [[calendar_name]] calendar without deleting it.",
+      "description": "Takes one item off the [[calendar_name]] without deleting it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE calendar_items\nSET archived_at = now(), updated_at = now()\nWHERE id = {{item_id}} AND calendar_key = '[[calendar_key]]' AND archived_at IS NULL\nRETURNING id",
@@ -176,14 +189,15 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         }
       ]
     },
     {
       "key": "saveCategories",
       "name": "[[calendar_name]]: save categories",
-      "description": "Creates or updates the categories of the [[calendar_name]] calendar (for a content calendar, the channels) in the order they are listed and colored. Run once to set the calendar up, and again to rename, reorder or add categories.",
+      "description": "Creates or updates the categories of the [[calendar_name]] (for a content calendar, the channels) in the order they are listed and colored. Run once to set the calendar up, and again to rename, reorder or add categories.",
       "effect": "write",
       "max_affected_rows": 20,
       "sql": "INSERT INTO calendar_categories (calendar_key, category_key, name, position)\nSELECT '[[calendar_key]]', r.category_key, r.name, r.position\nFROM jsonb_to_recordset({{categories}}::jsonb) AS r(category_key text, name text, position integer)\nON CONFLICT (calendar_key, category_key) DO UPDATE SET name = EXCLUDED.name, position = EXCLUDED.position\nRETURNING category_key, name, position",
@@ -192,6 +206,18 @@
           "name": "categories",
           "type": "json",
           "description": "The categories, at most 20; the first eight get distinct colors",
+          "example": [
+            {
+              "category_key": "newsletter",
+              "name": "Newsletter",
+              "position": 1
+            },
+            {
+              "category_key": "linkedin",
+              "name": "LinkedIn",
+              "position": 2
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -224,7 +250,7 @@
     {
       "key": "saveStatuses",
       "name": "[[calendar_name]]: save statuses",
-      "description": "Creates or updates the steps an item of the [[calendar_name]] calendar moves through, in order, and whether each means still to do, done or dropped. Run once to set the calendar up, and again to rename, reorder or add steps.",
+      "description": "Creates or updates the steps an item of the [[calendar_name]] moves through, in order, and whether each means still to do, done or dropped. Run once to set the calendar up, and again to rename, reorder or add steps.",
       "effect": "write",
       "max_affected_rows": 12,
       "sql": "INSERT INTO calendar_statuses (calendar_key, status_key, name, position, kind)\nSELECT '[[calendar_key]]', r.status_key, r.name, r.position, COALESCE(r.kind, 'open')\nFROM jsonb_to_recordset({{statuses}}::jsonb) AS r(status_key text, name text, position integer, kind text)\nON CONFLICT (calendar_key, status_key) DO UPDATE SET name = EXCLUDED.name, position = EXCLUDED.position, kind = EXCLUDED.kind\nRETURNING status_key, name, position, kind",
@@ -233,6 +259,20 @@
           "name": "statuses",
           "type": "json",
           "description": "The steps, at most 12",
+          "example": [
+            {
+              "status_key": "drafted",
+              "name": "Drafted",
+              "position": 2,
+              "kind": "open"
+            },
+            {
+              "status_key": "published",
+              "name": "Published",
+              "position": 4,
+              "kind": "done"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,

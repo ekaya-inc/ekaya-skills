@@ -12,7 +12,7 @@
     {
       "key": "flows",
       "name": "[[funnel_name]]: people reaching each stage, by channel",
-      "description": "For the [[funnel_name]] funnel, how many people from each channel reached each stage, counting only people who started inside the date range, with each channel's spend in that range. One row per channel and stage; a person counts at every stage up to the furthest one they reached. This one read is everything the funnel app shows.",
+      "description": "For the [[funnel_name]], how many people from each channel reached each stage, counting only people who started inside the date range, with each channel's spend in that range. One row per channel and stage; a person counts at every stage up to the furthest one they reached. This one read is everything the funnel app shows.",
       "effect": "read",
       "sql": "WITH stages AS (\n  SELECT s.stage_key, s.name, s.position, min(s.position) OVER () AS first_position\n  FROM funnel_stages s\n  WHERE s.funnel_key = '[[funnel_key]]'\n), furthest AS (\n  SELECT j.id, j.channel, j.started_on, max(s.position) AS position\n  FROM funnel_journeys j\n  LEFT JOIN funnel_progress p ON p.journey_id = j.id\n  LEFT JOIN stages s ON s.stage_key = p.stage_key\n  WHERE j.funnel_key = '[[funnel_key]]'\n  GROUP BY j.id, j.channel, j.started_on\n), reached AS (\n  SELECT f.channel, s.stage_key, count(*) AS reached\n  FROM furthest f\n  JOIN stages s ON s.position <= f.position OR s.position = s.first_position\n  WHERE f.started_on >= COALESCE({{from}}::date, f.started_on) AND f.started_on <= COALESCE({{to}}::date, f.started_on)\n  GROUP BY f.channel, s.stage_key\n), seen AS (\n  SELECT f.channel, min(f.started_on) AS first_seen_on\n  FROM furthest f\n  GROUP BY f.channel\n), spend AS (\n  SELECT sp.channel, min(sp.month) AS first_month,\n         round(sum(sp.amount * GREATEST(0, LEAST(COALESCE({{to}}::date, 'infinity'::date), (sp.month + interval '1 month' - interval '1 day')::date)\n                                          - GREATEST(COALESCE({{from}}::date, '-infinity'::date), sp.month) + 1)\n                   / ((sp.month + interval '1 month')::date - sp.month)), 2) AS spend\n  FROM funnel_spend sp\n  WHERE sp.funnel_key = '[[funnel_key]]'\n  GROUP BY sp.channel\n)\nSELECT COALESCE(n.channel, sp.channel) AS channel, COALESCE(n.first_seen_on, sp.first_month) AS first_seen_on,\n       COALESCE(sp.spend, 0) AS spend, s.stage_key, s.name AS stage_name, s.position, COALESCE(r.reached, 0) AS reached\nFROM seen n\nFULL JOIN spend sp ON sp.channel = n.channel\nCROSS JOIN stages s\nLEFT JOIN reached r ON r.channel = COALESCE(n.channel, sp.channel) AND r.stage_key = s.stage_key\nORDER BY first_seen_on, channel, s.position",
       "parameters": [
@@ -35,7 +35,7 @@
     {
       "key": "stages",
       "name": "[[funnel_name]]: list stages",
-      "description": "The stages of the [[funnel_name]] funnel in order. The funnel app does not call this; it is for an assistant that needs the stage keys before recording progress.",
+      "description": "The stages of the [[funnel_name]] in order. The funnel app does not call this; it is for an assistant that needs the stage keys before recording progress.",
       "effect": "read",
       "sql": "SELECT s.stage_key, s.name, s.position\nFROM funnel_stages s\nWHERE s.funnel_key = '[[funnel_key]]'\nORDER BY s.position, s.stage_key",
       "parameters": []
@@ -43,7 +43,7 @@
     {
       "key": "channels",
       "name": "[[funnel_name]]: results by channel",
-      "description": "For each channel of the [[funnel_name]] funnel: how many people started inside the date range, how many of them reached the last stage, the share that did, the spend in the range and the cost per person who reached the last stage. The funnel app does not call this; it answers which channel is worth its money in one read.",
+      "description": "For each channel of the [[funnel_name]]: how many people started inside the date range, how many of them reached the last stage, the share that did, the spend in the range and the cost per person who reached the last stage. The funnel app does not call this; it answers which channel is worth its money in one read.",
       "effect": "read",
       "sql": "WITH stages AS (\n  SELECT s.stage_key, s.position, max(s.position) OVER () AS last_position\n  FROM funnel_stages s\n  WHERE s.funnel_key = '[[funnel_key]]'\n), won AS (\n  SELECT p.journey_id\n  FROM funnel_progress p\n  JOIN stages s ON s.stage_key = p.stage_key AND s.position = s.last_position\n), started AS (\n  SELECT j.channel, count(*) AS started, count(w.journey_id) AS customers\n  FROM funnel_journeys j\n  LEFT JOIN won w ON w.journey_id = j.id\n  WHERE j.funnel_key = '[[funnel_key]]'\n    AND j.started_on >= COALESCE({{from}}::date, j.started_on) AND j.started_on <= COALESCE({{to}}::date, j.started_on)\n  GROUP BY j.channel\n), spend AS (\n  SELECT sp.channel,\n         round(sum(sp.amount * GREATEST(0, LEAST(COALESCE({{to}}::date, 'infinity'::date), (sp.month + interval '1 month' - interval '1 day')::date)\n                                          - GREATEST(COALESCE({{from}}::date, '-infinity'::date), sp.month) + 1)\n                   / ((sp.month + interval '1 month')::date - sp.month)), 2) AS spend\n  FROM funnel_spend sp\n  WHERE sp.funnel_key = '[[funnel_key]]'\n  GROUP BY sp.channel\n)\nSELECT COALESCE(a.channel, sp.channel) AS channel, COALESCE(a.started, 0) AS started, COALESCE(a.customers, 0) AS customers,\n       round(a.customers::numeric / NULLIF(a.started, 0), 4) AS conversion,\n       COALESCE(sp.spend, 0) AS spend, round(sp.spend / NULLIF(a.customers, 0), 2) AS cost_per_customer\nFROM started a\nFULL JOIN spend sp ON sp.channel = a.channel\nWHERE COALESCE(a.started, 0) > 0 OR COALESCE(sp.spend, 0) > 0\nORDER BY customers DESC, started DESC, channel",
       "parameters": [
@@ -66,7 +66,7 @@
     {
       "key": "addJourney",
       "name": "[[funnel_name]]: add a person",
-      "description": "Records one person entering the [[funnel_name]] funnel, with the channel that brought them. A person already recorded is left as they are, so sending the same person twice changes nothing.",
+      "description": "Records one person entering the [[funnel_name]], with the channel that brought them. A person already recorded is left as they are, so sending the same person twice changes nothing.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO funnel_journeys (funnel_key, subject, channel, campaign, started_on)\nVALUES ('[[funnel_key]]', {{subject}}, COALESCE({{channel}}::text, 'Unknown'), {{campaign}}, COALESCE({{started_on}}::date, current_date))\nON CONFLICT (funnel_key, subject) DO NOTHING\nRETURNING id, subject, channel, campaign, started_on",
@@ -74,7 +74,8 @@
         {
           "name": "subject",
           "type": "string",
-          "description": "Who it is: an email, a name or an id from another tool. Unique within the funnel"
+          "description": "Who it is: an email, a name or an id from another tool. Unique within the funnel",
+          "example": "visitor-nl-0001"
         },
         {
           "name": "channel",
@@ -100,7 +101,7 @@
     {
       "key": "recordProgress",
       "name": "[[funnel_name]]: record a stage reached",
-      "description": "Records that one person in the [[funnel_name]] funnel reached a stage. Reaching the same stage again changes nothing, and earlier stages do not need recording: reaching a stage counts for every stage before it.",
+      "description": "Records that one person in the [[funnel_name]] reached a stage. Reaching the same stage again changes nothing, and earlier stages do not need recording: reaching a stage counts for every stage before it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO funnel_progress (journey_id, stage_key, reached_at)\nSELECT j.id, s.stage_key, COALESCE({{reached_at}}::timestamptz, now())\nFROM funnel_journeys j\nJOIN funnel_stages s ON s.funnel_key = j.funnel_key AND s.stage_key = {{stage_key}}\nWHERE j.funnel_key = '[[funnel_key]]' AND j.subject = {{subject}}\nON CONFLICT (journey_id, stage_key) DO NOTHING\nRETURNING journey_id, stage_key, reached_at",
@@ -108,12 +109,14 @@
         {
           "name": "subject",
           "type": "string",
-          "description": "The person, exactly as they were added"
+          "description": "The person, exactly as they were added",
+          "example": "visitor-nl-0001"
         },
         {
           "name": "stage_key",
           "type": "string",
-          "description": "The stage they reached"
+          "description": "The stage they reached",
+          "example": "signed_up"
         },
         {
           "name": "reached_at",
@@ -127,7 +130,7 @@
     {
       "key": "recordSpend",
       "name": "[[funnel_name]]: record a channel's spend for a month",
-      "description": "Sets what one channel of the [[funnel_name]] funnel cost in one calendar month. Recording the same channel and month again replaces the amount.",
+      "description": "Sets what one channel of the [[funnel_name]] cost in one calendar month. Recording the same channel and month again replaces the amount.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO funnel_spend (funnel_key, channel, month, amount)\nVALUES ('[[funnel_key]]', {{channel}}, date_trunc('month', {{month}}::timestamp)::date, {{amount}})\nON CONFLICT (funnel_key, channel, month) DO UPDATE SET amount = EXCLUDED.amount, updated_at = now()\nRETURNING channel, month, amount",
@@ -135,7 +138,8 @@
         {
           "name": "channel",
           "type": "string",
-          "description": "The channel, spelled the same way as on its people"
+          "description": "The channel, spelled the same way as on its people",
+          "example": "Paid search"
         },
         {
           "name": "month",
@@ -146,14 +150,15 @@
         {
           "name": "amount",
           "type": "decimal",
-          "description": "The whole month's spend in the funnel's currency"
+          "description": "The whole month's spend in the funnel's currency",
+          "example": 1800.5
         }
       ]
     },
     {
       "key": "saveStages",
       "name": "[[funnel_name]]: save stages",
-      "description": "Creates or updates the stages of the [[funnel_name]] funnel in order. The first stage is where everyone enters. Run once to set the funnel up, and again to rename or add stages.",
+      "description": "Creates or updates the stages of the [[funnel_name]] in order. The first stage is where everyone enters. Run once to set the funnel up, and again to rename or add stages.",
       "effect": "write",
       "max_affected_rows": 20,
       "sql": "INSERT INTO funnel_stages (funnel_key, stage_key, name, position)\nSELECT '[[funnel_key]]', r.stage_key, r.name, r.position\nFROM jsonb_to_recordset({{stages}}::jsonb) AS r(stage_key text, name text, position integer)\nON CONFLICT (funnel_key, stage_key) DO UPDATE SET name = EXCLUDED.name, position = EXCLUDED.position\nRETURNING stage_key, name, position",
@@ -162,6 +167,18 @@
           "name": "stages",
           "type": "json",
           "description": "The stages, at most 20",
+          "example": [
+            {
+              "stage_key": "visited",
+              "name": "Visited",
+              "position": 1
+            },
+            {
+              "stage_key": "signed_up",
+              "name": "Signed up",
+              "position": 2
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -194,7 +211,7 @@
     {
       "key": "importJourneys",
       "name": "[[funnel_name]]: import people",
-      "description": "Adds up to 200 people to the [[funnel_name]] funnel in one call, each with the channel that brought them and the day they started, for example from a sign-up export. A person already in the funnel is left as they are.",
+      "description": "Adds up to 200 people to the [[funnel_name]] in one call, each with the channel that brought them and the day they started, for example from a sign-up export. A person already in the funnel is left as they are.",
       "effect": "write",
       "max_affected_rows": 200,
       "sql": "INSERT INTO funnel_journeys (funnel_key, subject, channel, campaign, started_on)\nSELECT '[[funnel_key]]', r.subject, COALESCE(NULLIF(r.channel, ''), 'Unknown'), r.campaign, COALESCE(r.started_on, current_date)\nFROM jsonb_to_recordset({{people}}::jsonb) AS r(subject text, channel text, campaign text, started_on date)\nWHERE r.subject IS NOT NULL AND r.subject <> ''\nON CONFLICT (funnel_key, subject) DO NOTHING\nRETURNING id, subject, channel, campaign, started_on",
@@ -203,6 +220,14 @@
           "name": "people",
           "type": "json",
           "description": "The people, at most 200",
+          "example": [
+            {
+              "subject": "visitor-nl-0001",
+              "channel": "Newsletter",
+              "campaign": "Launch issue",
+              "started_on": "2026-03-09"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -244,7 +269,7 @@
     {
       "key": "importProgress",
       "name": "[[funnel_name]]: import stages reached",
-      "description": "Records up to 200 stages reached by people already in the [[funnel_name]] funnel, in one call. Only each person's furthest stage is needed. Rows for a person or stage the funnel does not have are skipped.",
+      "description": "Records up to 200 stages reached by people already in the [[funnel_name]], in one call. Only each person's furthest stage is needed. Rows for a person or stage the funnel does not have are skipped.",
       "effect": "write",
       "max_affected_rows": 200,
       "sql": "INSERT INTO funnel_progress (journey_id, stage_key, reached_at)\nSELECT j.id, s.stage_key, COALESCE(r.reached_at, now())\nFROM jsonb_to_recordset({{progress}}::jsonb) AS r(subject text, stage_key text, reached_at timestamptz)\nJOIN funnel_journeys j ON j.funnel_key = '[[funnel_key]]' AND j.subject = r.subject\nJOIN funnel_stages s ON s.funnel_key = j.funnel_key AND s.stage_key = r.stage_key\nON CONFLICT (journey_id, stage_key) DO NOTHING\nRETURNING journey_id, stage_key, reached_at",
@@ -253,6 +278,13 @@
           "name": "progress",
           "type": "json",
           "description": "The stages reached, at most 200",
+          "example": [
+            {
+              "subject": "visitor-nl-0001",
+              "stage_key": "activated",
+              "reached_at": "2026-03-12T14:30:00Z"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,

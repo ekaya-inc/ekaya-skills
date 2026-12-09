@@ -2,15 +2,125 @@
 // These checks read the files; the pattern tests run the SQL.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, globSync } from "node:fs";
 import { join } from "node:path";
-import { statements } from "../scripts/lib/sql.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { fill, statements } from "../scripts/lib/sql.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const base = join(root, "plugins/ekaya/skills");
 const patterns = readdirSync(base).filter((name) => existsSync(join(base, name, "assets/requests.json")));
+const examples = globSync("examples/*/example.json", { cwd: root }).map((path) => ({
+  path,
+  ...JSON.parse(readFileSync(join(root, path), "utf8")),
+}));
 const TYPES = new Set(["string", "integer", "decimal", "uuid", "date", "timestamp", "timestamptz", "boolean", "string[]", "integer[]", "timestamp[]", "timestamptz[]", "json"]);
 const strip = (sql) => sql.replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, "");
+
+const JSON_SCHEMA_KEYWORDS = new Set(["type", "enum", "pattern", "minItems", "maxItems", "required", "additionalProperties", "properties", "items"]);
+const JSON_TYPES = {
+  array: Array.isArray,
+  boolean: (value) => typeof value === "boolean",
+  integer: Number.isInteger,
+  null: (value) => value === null,
+  number: Number.isFinite,
+  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
+  string: (value) => typeof value === "string",
+};
+
+// Check every part of the schema, even where a sample omits a property or has an empty array.
+function checkSchema(schema, where) {
+  assert.ok(JSON_TYPES.object(schema), `${where}: expected a JSON Schema object`);
+  for (const keyword of Object.keys(schema)) {
+    assert.ok(JSON_SCHEMA_KEYWORDS.has(keyword), `${where}: unsupported JSON Schema keyword ${keyword}`);
+  }
+  if (schema.type !== undefined) {
+    for (const type of [schema.type].flat()) {
+      assert.ok(Object.hasOwn(JSON_TYPES, type), `${where}: unsupported JSON Schema type ${type}`);
+    }
+  }
+  for (const [key, property] of Object.entries(schema.properties ?? {})) checkSchema(property, `${where}.${key}`);
+  if (schema.items !== undefined) checkSchema(schema.items, `${where}[]`);
+  if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
+    checkSchema(schema.additionalProperties, `${where}.*`);
+  }
+}
+
+function checkJson(value, schema, where) {
+  if (schema.type !== undefined) {
+    assert.ok([schema.type].flat().some((type) => JSON_TYPES[type](value)), `${where}: expected JSON type ${schema.type}`);
+  }
+  if (schema.enum) {
+    assert.ok(schema.enum.some((choice) => isDeepStrictEqual(choice, value)), `${where}: expected a value from the schema enum`);
+  }
+  if (typeof value === "string" && schema.pattern !== undefined) {
+    assert.match(value, new RegExp(schema.pattern), `${where}: expected pattern ${schema.pattern}`);
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined) assert.ok(value.length >= schema.minItems, `${where}: expected at least ${schema.minItems} items`);
+    if (schema.maxItems !== undefined) assert.ok(value.length <= schema.maxItems, `${where}: expected at most ${schema.maxItems} items`);
+    if (schema.items) value.forEach((item, index) => checkJson(item, schema.items, `${where}[${index}]`));
+  }
+  if (JSON_TYPES.object(value)) {
+    for (const key of schema.required ?? []) {
+      assert.ok(Object.hasOwn(value, key), `${where}: missing required property ${key}`);
+    }
+    const properties = schema.properties ?? {};
+    for (const [key, item] of Object.entries(value)) {
+      if (Object.hasOwn(properties, key)) {
+        checkJson(item, properties[key], `${where}.${key}`);
+      } else if (schema.additionalProperties !== undefined) {
+        assert.notEqual(schema.additionalProperties, false, `${where}: unexpected property ${key}`);
+        checkJson(item, schema.additionalProperties, `${where}.${key}`);
+      }
+    }
+  }
+}
+
+function isCalendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-")) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function checkSample(value, type, schema, where) {
+  const isString = typeof value === "string";
+  switch (type) {
+    case "uuid":
+      assert.ok(isString && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value), `${where}: expected a UUID`);
+      break;
+    case "date":
+      assert.ok(isString && isCalendarDate(value), `${where}: expected a calendar date (YYYY-MM-DD)`);
+      break;
+    case "timestamp":
+      assert.ok(isString && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(value) &&
+        isCalendarDate(value.slice(0, 10)), `${where}: expected a local timestamp (YYYY-MM-DDTHH:mm:ss[.fraction])`);
+      break;
+    case "timestamptz":
+      assert.ok(isString && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+        isCalendarDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value)),
+        `${where}: expected an RFC 3339 timestamp with a zone (Z or ±HH:mm)`);
+      break;
+    case "integer":
+      assert.ok(Number.isInteger(value), `${where}: expected an integer`);
+      break;
+    case "decimal":
+      assert.ok(Number.isFinite(value), `${where}: expected a finite number`);
+      break;
+    case "boolean":
+      assert.equal(typeof value, "boolean", `${where}: expected a boolean`);
+      break;
+    case "string":
+      assert.ok(isString && value.trim().length > 0, `${where}: expected a non-empty string`);
+      break;
+    case "json":
+      checkJson(value, schema, where);
+      break;
+    default:
+      assert.ok(type.endsWith("[]") && Array.isArray(value), `${where}: expected a ${type} array`);
+      value.forEach((item, index) => checkSample(item, type.slice(0, -2), undefined, `${where}[${index}]`));
+  }
+}
 
 for (const name of patterns) {
   const file = JSON.parse(readFileSync(join(base, name, "assets/requests.json"), "utf8"));
@@ -56,6 +166,54 @@ for (const name of patterns) {
         assert.match(sql, /^\s*(SELECT|WITH)\b/i);
       }
       assert.ok(Object.keys(file.tokens).some((t) => request.sql.includes(`[[${t}]]`)), `${where}: scoped to one instance by a [[token]]`);
+    }
+  });
+
+  test(`${name}: required parameters have sample values and all examples and defaults are valid`, () => {
+    for (const request of file.requests) {
+      for (const parameter of request.parameters ?? []) {
+        const where = `${name}/${request.key}/${parameter.name}`;
+        if (parameter.required !== false) {
+          assert.ok(parameter.example != null || parameter.default != null, `${where}: required parameter has no example or default`);
+        }
+        if (parameter.type === "json") checkSchema(parameter.schema, where);
+        for (const field of ["example", "default"]) {
+          if (!Object.hasOwn(parameter, field)) continue;
+          const value = parameter[field];
+          const sample = `${where} ${field}`;
+          checkSample(value, parameter.type, parameter.schema, sample);
+          if (parameter.enum) assert.ok(parameter.enum.includes(value), `${sample}: must be in the parameter enum`);
+        }
+      }
+    }
+  });
+
+  test(`${name}: Request names and descriptions avoid doubled nouns`, () => {
+    const suggested = {};
+    const nameSuffixes = [];
+    for (const [token, description] of Object.entries(file.tokens)) {
+      const suggestion = /\bfor example (.+)$/.exec(description);
+      assert.ok(suggestion, `${name}/${token}: token description needs a suggested value`);
+      suggested[token] = suggestion[1];
+      if (token.endsWith("_name")) {
+        const noun = /^The ([a-z]+)'s name\b/i.exec(description);
+        assert.ok(noun, `${name}/${token}: token description needs to name the pattern noun`);
+        nameSuffixes.push(new RegExp(String.raw`\[\[${token}\]\]\s+${noun[1]}\b`, "i"));
+      }
+    }
+    const matchingExamples = examples.filter((example) => example.skill === name);
+    assert.ok(matchingExamples.length > 0, `${name}: needs a matching example.json`);
+    const fills = [["suggested values", suggested], ...matchingExamples.map(({ path, tokens }) => [path, tokens])];
+    for (const request of file.requests) {
+      for (const field of ["name", "description"]) {
+        const where = `${name}/${request.key}/${field}`;
+        for (const [source, tokens] of fills) {
+          assert.doesNotMatch(fill(request[field], tokens), /\b(\w+)\s+\1\b/i, `${where}: repeated word with ${source}`);
+        }
+        for (const suffix of nameSuffixes) {
+          assert.doesNotMatch(request[field], suffix, `${where}: pattern noun follows a name token`);
+        }
+      }
     }
   });
 }

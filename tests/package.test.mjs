@@ -257,13 +257,22 @@ test("package: building-apps opens reused and newly created Applications", () =>
 });
 
 test("package: skills refer to building-apps sections by name", () => {
+  const sections = new Set(readFileSync(join(root, `${plugin}/skills/building-apps/SKILL.md`), "utf8")
+    .match(/^### (.+)$/gm).map((heading) => heading.slice(4)));
+  let citations = 0;
   for (const file of walk(`${plugin}/skills`).filter((path) => path.endsWith(".md"))) {
     const markdown = readFileSync(join(root, file), "utf8");
     for (const paragraph of markdown.split(/\n\s*\n/)) {
       if (!/\bbuilding-apps\b/i.test(paragraph)) continue;
       assert.doesNotMatch(paragraph, /\bsteps?\s+(?:#\s*)?\d+\b/i, `${file}: refer to building-apps by heading`);
+      for (const [, text] of paragraph.matchAll(/\*\*([^*]+)\*\*/g)) {
+        if (text.endsWith(":")) continue; // A label such as **REQUIRED:**, not a section.
+        citations += 1;
+        assert.ok(sections.has(text), `${file}: **${text}** is not a building-apps section`);
+      }
     }
   }
+  assert.ok(citations > 0, "at least one citation of a building-apps section is checked");
 });
 
 test("package: pattern pages call only Request keys in their catalogue", () => {

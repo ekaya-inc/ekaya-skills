@@ -49,6 +49,8 @@ for (const [label, prefix] of [["host root", "/"], ["app root", example.base]]) 
     for (const [label, path, method] of [
       ["unknown version", "_ekaya/kit/9.9.9/ekaya-kit.css"],
       ["missing file", `${KIT_BASE}missing.css`],
+      ["Engine kit license", `${KIT_BASE}LICENSE`],
+      ["Engine kit readme", `${KIT_BASE}README.md`],
       ["unsupported method", file, "POST"],
       ["dot segment", `${KIT_BASE}./ekaya-kit.css`],
       ["parent segment", `${KIT_BASE}src/../ekaya-kit.css`],

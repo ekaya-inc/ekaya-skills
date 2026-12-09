@@ -141,7 +141,7 @@ export to try it on.
 ### Requirements
 
 - Node 22 or later. No `npm install`: there are no dependencies.
-- A Git checkout with the `v0.1.0` tag for tests, previews and pictures.
+- A Git checkout for tests, previews and pictures.
 - PostgreSQL 14 or later, a throwaway database reachable through `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`. Each
   example builds its own schema `preview_<name>` and drops it first.
 - Chrome for page tests and pictures (or set `CHROME=<path>`).
@@ -153,9 +153,16 @@ export to try it on.
 node --test "tests/*.test.mjs"
 ```
 
-Database tests skip when PostgreSQL is not reachable; page tests skip without Chrome. `tests/csp.test.mjs` compares
-the page policy with Gateway's own source when a checkout of `ekaya-gateway` sits beside this repository, or when
-`EKAYA_GATEWAY_DIR` names one; otherwise that one check is skipped.
+Database tests skip when PostgreSQL is unreachable. Page tests skip without Chrome. Package tests check the vendored
+files against Engine's published checksums, and page-policy tests use the vendored policy.
+
+### Refresh the recipe files
+
+```
+node scripts/vendor-recipes.mjs
+```
+
+The script downloads Engine's recipe files and verifies their published checksums before writing them.
 
 ### Preview
 
@@ -163,16 +170,16 @@ the page policy with Gateway's own source when a checkout of `ekaya-gateway` sit
 node scripts/preview.mjs examples/investor-pipeline
 ```
 
-Open the address it prints; no Ekaya account needed. It serves the page under the same page policy Ekaya serves
-(built in `scripts/lib/csp.mjs` the way Ekaya's Gateway builds it) and answers the app's calls by running the skill's
-own Requests against PostgreSQL. An example can declare outside origins it loads from in its `example.json` as
+Open the address it prints. The preview builds its page policy from the vendored `hosted-app-page-policy.json`
+and answers the app's calls by running the skill's Requests against PostgreSQL. An example can declare outside
+origins it loads from in its `example.json` as
 `"external_hosts": [...]`; none does today. Other examples: `examples/acquisition-funnel`,
 `examples/customer-retention`, `examples/weekly-scorecard`, `examples/content-calendar`.
 
 ### Kit build
 
-Ekaya serves kit 0.1.0 to every app at `_ekaya/kit/0.1.0/` relative to its root. This repository's `kit/` is frozen at
-the `v0.1.0` tag. Changes to the kit go to Engine as a new kit version. See `AGENTS.md`.
+Ekaya serves kit 0.1.0 to every app at `_ekaya/kit/0.1.0/` relative to its root. This repository's `kit/` mirrors
+the files Engine serves. Changes to the kit go to Engine as a new kit version. See `AGENTS.md`.
 
 ```
 node scripts/build-kit.mjs
@@ -182,7 +189,8 @@ The build regenerates `kit/ekaya-kit.css` and `kit/ekaya-kit.js` from `kit/src/`
 exits 1 if either file would change.
 
 Page templates link the kit through `{{kit}}`. The preview fills it with `KIT_BASE`, derived from `Ekaya.version` in
-`kit/src/core.js`. Tests, previews and pictures verify the local kit against the tag before using it.
+`kit/src/core.js`. Tests, previews and pictures verify the tracked kit files against the matching version in the
+vendored `hosted-app-kit.json` before using them.
 
 ### Pictures
 

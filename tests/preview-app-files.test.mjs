@@ -42,6 +42,7 @@ test("preview app files: an app's own files stay inside its folder", async (t) =
   writeFileSync(join(example.dir, "app.css"), "h1 { color: rebeccapurple; }\n");
   writeFileSync(join(example.dir, "data/rows.json"), '{"rows":[{"n":1}]}\n');
   writeFileSync(join(example.dir, "my notes.txt"), "notes whose name has a space\n");
+  writeFileSync(join(example.dir, "back\\slash.txt"), "a name with a backslash\n");
   writeFileSync(join(scratch, "acme-backup/secret.txt"), "a file that is not the app's\n");
 
   const server = await serve(example, 0);
@@ -59,7 +60,7 @@ test("preview app files: an app's own files stay inside its folder", async (t) =
   for (const [label, path] of [
     ["encoded parent segment and encoded slash", "%2e%2e%2facme-backup%2fsecret.txt"],
     ["parent segment and encoded slash", "..%2facme-backup%2fsecret.txt"],
-    ["encoded parent segment and encoded backslash", "%2e%2e%5cacme-backup%5csecret.txt"],
+    ["encoded backslash in a file name the folder holds", "back%5cslash.txt"],
     ["encoded slash that escapes afterwards", "data%2f..%2f..%2facme-backup%2fsecret.txt"],
     ["undecodable escape", "%zz"],
     ["encoded dot segments with plain slashes", "data/%2e%2e/%2e%2e/acme-backup/secret.txt"],

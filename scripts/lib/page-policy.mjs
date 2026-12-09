@@ -36,11 +36,22 @@ export function buildPagePolicy({ format_version, directives, external_hosts }) 
     throw new Error("Invalid page policy external_hosts.max_unique_origins");
   }
 
-  const build = (origins) => directives.map((directive) => {
-    const { name, fixed_sources, external_hosts: includeOrigins } = directive;
+  if (!Array.isArray(directives) || directives.length === 0) {
+    throw new Error("Invalid page policy directives: expected a non-empty array");
+  }
+  for (const [index, directive] of directives.entries()) {
+    const { name, fixed_sources, external_hosts: includeOrigins } = directive ?? {};
+    if (typeof name !== "string" || name.length === 0) {
+      throw new Error(`Invalid page policy directives[${index}].name`);
+    }
+    if (!Array.isArray(fixed_sources) || Array.from(fixed_sources).some((source) => typeof source !== "string" || source.length === 0)) {
+      throw new Error(`Invalid page policy directives[${index}].fixed_sources`);
+    }
     if (typeof includeOrigins !== "boolean") throw new Error(`Invalid page policy directive ${name}.external_hosts`);
-    return [name, ...fixed_sources, ...(includeOrigins ? origins : [])].join(" ");
-  }).join("; ");
+  }
+
+  const build = (origins) => directives.map(({ name, fixed_sources, external_hosts: includeOrigins }) =>
+    [name, ...fixed_sources, ...(includeOrigins ? origins : [])].join(" ")).join("; ");
   const withoutOrigins = build([]);
 
   return (declared = []) => {

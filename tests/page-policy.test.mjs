@@ -45,7 +45,8 @@ test("page policy: repetitions and invalid entries consume no slots", () => {
 });
 
 test("page policy: malformed declarations grant no origins", () => {
-  for (const declaration of [null, {}, "https://a.example.com", ["https://a.example.com", 0]]) {
+  const origin = "https://a.example.com";
+  for (const declaration of [null, {}, origin, [origin, 0], new Set([origin])]) {
     assert.equal(csp(declaration), csp());
   }
 });
@@ -70,5 +71,25 @@ test("page policy: unsupported versions and host-rule flags fail loudly", () => 
   ]) {
     const external_hosts = { ...published.external_hosts, [key]: false };
     assert.throws(() => buildPagePolicy({ ...published, external_hosts }), new RegExp(key));
+  }
+});
+
+test("page policy: directives must be a non-empty array", () => {
+  for (const directives of [undefined, {}, []]) {
+    assert.throws(() => buildPagePolicy({ ...published, directives }), /directives/);
+  }
+});
+
+test("page policy: directive names must be non-empty strings", () => {
+  for (const fields of [{}, { name: "" }, { name: 0 }]) {
+    const directives = [{ fixed_sources: ["'self'"], external_hosts: false, ...fields }];
+    assert.throws(() => buildPagePolicy({ ...published, directives }), /\.name/);
+  }
+});
+
+test("page policy: fixed_sources must be an array of non-empty strings", () => {
+  for (const fixed_sources of [undefined, "'self'", [""], [0], Array(1)]) {
+    const directives = [{ ...published.directives[0], fixed_sources }];
+    assert.throws(() => buildPagePolicy({ ...published, directives }), /\.fixed_sources/);
   }
 });

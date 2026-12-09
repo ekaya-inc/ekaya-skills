@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ekaya",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Build apps on your own data with Ekaya: a pipeline board, a funnel, retention cohorts, a weekly scorecard and a planning calendar, each with its data model, ready to use and share.",
   "author": {
     "name": "Ekaya Inc.",

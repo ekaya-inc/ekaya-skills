@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { readFileSync } from "node:fs";
 import { postgresAvailable, setup } from "./helpers.mjs";
 import { loadRequests, execute, psql } from "../scripts/lib/sql.mjs";
 import { serve } from "../scripts/preview.mjs";
 import { launch, findChrome } from "../scripts/lib/browser.mjs";
+import { loadKit } from "../scripts/lib/kit.mjs";
 
 const skip = postgresAvailable();
 const EXAMPLE = "examples/weekly-scorecard";
@@ -20,8 +20,11 @@ const of = (rows, key) => rows.filter((r) => r.metric_key === key);
     What they return belongs to another realm, so local() copies it before it is compared. */
 const local = (value) => JSON.parse(JSON.stringify(value));
 function loadScorecard() {
+  const kit = loadKit();
   const context = vm.createContext({ window: {}, navigator: { language: "en-US" } });
-  for (const file of ["core.js", "scorecard.js"]) vm.runInContext(readFileSync(new URL("../kit/src/" + file, import.meta.url), "utf8"), context, { filename: file });
+  for (const filename of ["src/core.js", "src/scorecard.js"]) {
+    vm.runInContext(kit.get(filename).toString("utf8"), context, { filename });
+  }
   return context.window.Ekaya.scorecard;
 }
 

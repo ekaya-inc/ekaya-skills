@@ -14,7 +14,7 @@ Adds only what is specific to this repository to the workspace `AGENTS.md`.
   description; it never restates a tool's contract or the page policy (truth-discipline rule 6). Skill frontmatter
   holds only `name`, `description` and `license`; tool names are bare, without client prefixes.
 - **Two manifests, one plugin.** `plugins/ekaya/.claude-plugin/plugin.json` and `plugins/ekaya/plugin.json` must
-  agree on name, version, description and MCP URL; the package test enforces it. The kit has its own version: kit
-  addresses in the skills use the `v0.1.0` tag, which carries kit 0.1.0, so a plugin release does not move them.
+  agree on name, version, description and MCP URL; the package test enforces it. Kit links in skills use the
+  Engine-served version under `_ekaya/kit/`, independent of the plugin version.
 - **Before pushing:** `node --test "tests/*.test.mjs"` (PostgreSQL as the README says),
   `node scripts/build-kit.mjs --check`, and `claude plugin validate . --strict`.

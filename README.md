@@ -115,8 +115,7 @@ Skills only, into 70+ other agents:
 - `planning-calendar`: dated work on a month view (content, launches, bookings).
 
 `building-apps` holds the shared rules every app follows and covers apps no pattern fits. Each pattern ships a tested
-data model and Request catalogue; the app's page is about forty lines that call the shared UI kit in `kit/`, which the
-assistant stages into each app from this repository's release tag.
+data model and Request catalogue. The app's page is about forty lines that use the shared UI kit Ekaya serves.
 
 <table>
   <tr>
@@ -142,6 +141,7 @@ export to try it on.
 ### Requirements
 
 - Node 22 or later. No `npm install`: there are no dependencies.
+- A Git checkout with the `v0.1.0` tag for tests, previews and pictures.
 - PostgreSQL 14 or later, a throwaway database reachable through `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`. Each
   example builds its own schema `preview_<name>` and drops it first.
 - Chrome for page tests and pictures (or set `CHROME=<path>`).
@@ -171,20 +171,18 @@ own Requests against PostgreSQL. An example can declare outside origins it loads
 
 ### Kit build
 
-`kit/` is frozen: it is kit 0.1.0, byte for byte the kit Ekaya's Engine will serve at `_ekaya/kit/0.1.0/`, and its
-files never change in this repository. Changes to the kit go to Engine as a new kit version; see `AGENTS.md`. The kit
-has its own version number (`Ekaya.version` in `kit/src/core.js`, 0.1.0), separate from the plugin's version.
+Ekaya serves kit 0.1.0 to every app at `_ekaya/kit/0.1.0/` relative to its root. This repository's `kit/` is frozen at
+the `v0.1.0` tag. Changes to the kit go to Engine as a new kit version. See `AGENTS.md`.
 
 ```
 node scripts/build-kit.mjs
 ```
 
-It rewrites the built kit files (`kit/ekaya-kit.css`, `kit/ekaya-kit.js`), which must come out unchanged, and the kit
-file list in `plugins/ekaya/skills/building-apps/references/kit-files.md`. `node scripts/build-kit.mjs --check` exits 1
-if either is out of date; a test runs it.
+The build regenerates `kit/ekaya-kit.css` and `kit/ekaya-kit.js` from `kit/src/`. `node scripts/build-kit.mjs --check`
+exits 1 if either file would change.
 
-Page templates link the kit through a `{{kit}}` placeholder. `KIT_BASE` in `scripts/build-kit.mjs` is the one place
-that says where the kit sits in an app (`kit/` today); the preview and the kit file list both read it.
+Page templates link the kit through `{{kit}}`. The preview fills it with `KIT_BASE`, derived from `Ekaya.version` in
+`kit/src/core.js`. Tests, previews and pictures verify the local kit against the tag before using it.
 
 ### Pictures
 
@@ -199,11 +197,10 @@ The second form makes only the kanban pictures.
 
 1. Bump `version` in `plugins/ekaya/plugin.json` and `plugins/ekaya/.claude-plugin/plugin.json` (a test keeps them
    equal). Do not bump `Ekaya.version`.
-2. Run `node scripts/build-kit.mjs --check` and the tests.
+2. Run `node scripts/build-kit.mjs --check`, the tests and `claude plugin validate . --strict`.
 3. Tag `v<version>` and push the tag.
 
-Apps fetch the kit from the `v0.1.0` tag (`https://raw.githubusercontent.com/ekaya-inc/ekaya-skills/v0.1.0/kit/...`),
-which carries kit 0.1.0, whatever the plugin's version is.
+The kit version in app links is independent of the plugin release version.
 
 ## Licenses
 

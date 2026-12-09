@@ -47,5 +47,4 @@ in chat, one `logValues` run saves them all.
 
 Options: `title` (defaults to the scorecard's name), `subtitle`, `periods` (how many weeks or months of history to
 load, 26 by default), `currency` (the default for a new money metric), and `requests`. Only `scorecard` is
-required; leave the writes out for a read-only scorecard to share. The page draws charts, so
-stage the chart files too.
+required. Leave the writes out for a read-only scorecard to share.

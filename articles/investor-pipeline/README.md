@@ -94,9 +94,9 @@ The skill gives your assistant a tested starting point instead of a blank page:
 - **Requests:** one read for the whole board, one for a card's history, the writes the page makes as you work, and
   the setup and import Requests your assistant runs. Each is scoped to this board, so sharing it never exposes
   another.
-- **The page:** about forty lines of settings on top of Ekaya's kit, published in this repository under the Apache
-  2.0 license. It loads the board with a single
-  read and applies your changes from what each write returns, so a day of work uses few of your Project's Requests.
+- **The page** uses about forty lines of settings on top of the Apache-2.0-licensed kit. Ekaya serves kit 0.1.0 to every
+  app at `_ekaya/kit/0.1.0/` relative to its root. The page loads the board with one read and applies your changes from
+  what each write returns, so a day of work uses few of your Project's Requests.
 
 All of it is in this repository: [`plugins/ekaya/skills/kanban-board`](../../plugins/ekaya/skills/kanban-board/).
 

@@ -12,7 +12,8 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, resolve } from "node:path";
 import { statements, fill, psql, loadRequests, execute } from "./lib/sql.mjs";
-import { build, KIT_BASE } from "./build-kit.mjs";
+import { KIT_BASE, KIT_PREFIX } from "./build-kit.mjs";
+import { loadKit } from "./lib/kit.mjs";
 import { csp } from "./lib/csp.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,7 +25,7 @@ export function skillAssets(skill) {
   throw new Error(`no skill named ${skill}`);
 }
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+  ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
 export const PROJECT_ID = "00000000-0000-4000-8000-00000000e4a7";
 
 /** A stable UUID per (example, request key), so screenshots and tests do not change between runs. */
@@ -67,11 +68,31 @@ export function prepare(exampleDir, { suffix = "" } = {}) {
 }
 
 export function serve(example, port = 4173) {
+  const kit = loadKit();
   const byId = new Map(example.requests.map((r) => [r.id, r]));
   const send = (res, status, body, type = "application/json") => { res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "Content-Security-Policy": example.policy, "X-Content-Type-Options": "nosniff" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+  const appPathFor = (path) => path.startsWith(example.base) ? path.slice(example.base.length) : null;
+  const kitPathFor = (path) => {
+    const relative = appPathFor(path) ?? path.slice(1);
+    return relative.startsWith(KIT_PREFIX) ? relative : null;
+  };
   const server = createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
     try {
+      const rawPath = req.url.split(/[?#]/, 1)[0].replace(/^https?:\/\/[^/\\]*/i, "");
+      const pathWithSlashes = rawPath.replace(/\\|%2f|%5c/gi, "/");
+      const url = new URL(req.url, "http://localhost");
+      // Reserve the kit route before and after URL normalization, which can move a path into or out of it.
+      const kitPath = kitPathFor(pathWithSlashes) ?? kitPathFor(url.pathname);
+      if (kitPath !== null) {
+        const hasDotSegment = /(?:^|\/)(?:\.|%2e){1,2}(?=\/|$)/i.test(rawPath);
+        if (pathWithSlashes !== rawPath || hasDotSegment || (req.method !== "GET" && req.method !== "HEAD")) {
+          return send(res, 404, "Not found", "text/plain");
+        }
+        const file = kitPath.slice(KIT_BASE.length);
+        const bytes = kitPath.startsWith(KIT_BASE) && kit.get(file);
+        if (!bytes) return send(res, 404, "Not found", "text/plain");
+        return send(res, 200, bytes, TYPES[extname(file)] || "application/octet-stream");
+      }
       const api = /^\/api\/data\/v1\/projects\/[^/]+\/(catalog|requests\/([^/]+)\/execute)$/.exec(url.pathname);
       if (api && api[1] === "catalog") return send(res, 200, { requests: example.requests.map((r) => ({ id: r.id, name: r.name, kind: r.effect === "read" ? "query" : "action" })) });
       if (api && req.method === "POST") {
@@ -88,21 +109,15 @@ export function serve(example, port = 4173) {
         });
         return;
       }
+      const appPath = appPathFor(url.pathname);
       // The app lives at /projects/{project}/apps/{name}/, as on Ekaya, so relative links and the kit's
       // project lookup behave the same; the bare root redirects there.
       if (url.pathname === "/" || url.pathname === "/index.html") { res.writeHead(302, { Location: example.base }); return res.end(); }
-      if (!url.pathname.startsWith(example.base)) return send(res, 404, "Not found", "text/plain");
-      const rel = "/" + url.pathname.slice(example.base.length);
-      if (rel === "/" || rel === "/index.html") return send(res, 200, example.page(), TYPES[".html"]);
-      // The kit is served from this repository's kit/, at KIT_BASE in the app, the way a page's {{kit}} is filled.
-      const kit = "/" + KIT_BASE;
-      if (rel === kit + "ekaya-kit.css") return send(res, 200, build("css"), TYPES[".css"]);
-      if (rel === kit + "ekaya-kit.js") return send(res, 200, build("js"), TYPES[".js"]);
-      const inKit = rel.startsWith(kit);
-      const base = inKit ? join(root, "kit") : example.dir;
-      const path = normalize(join(base, decodeURIComponent(inKit ? rel.slice(kit.length) : rel)));
-      if (!path.startsWith(base) || !existsSync(path) || !statSync(path).isFile()) return send(res, 404, "Not found", "text/plain");
-      const own = base === example.dir && [".html", ".js"].includes(extname(path));
+      if (appPath === null) return send(res, 404, "Not found", "text/plain");
+      if (appPath === "" || appPath === "index.html") return send(res, 200, example.page(), TYPES[".html"]);
+      const path = normalize(join(example.dir, decodeURIComponent(appPath)));
+      if (!path.startsWith(example.dir) || !existsSync(path) || !statSync(path).isFile()) return send(res, 404, "Not found", "text/plain");
+      const own = [".html", ".js"].includes(extname(path));
       send(res, 200, own ? example.fillIds(readFileSync(path, "utf8")) : readFileSync(path), TYPES[extname(path)] || "application/octet-stream");
     } catch (error) { send(res, 500, { error: "server_error", message: String(error.message || error) }); }
   });

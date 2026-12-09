@@ -2,9 +2,11 @@
 // every client accepts. These checks need no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync, lstatSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, lstatSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { spawnSync } from "node:child_process";
+import { KIT_BASE } from "../scripts/build-kit.mjs";
+import { loadKit } from "../scripts/lib/kit.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const json = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -35,8 +37,6 @@ test("package: both manifests describe the same plugin", () => {
   }
   assert.equal(portable.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   assert.match(claude.version, /^\d+\.\d+\.\d+$/);
-  const core = readFileSync(join(root, "kit/src/core.js"), "utf8");
-  assert.equal(/Ekaya\.version = "([^"]+)"/.exec(core)[1], "0.1.0", "kit/ stays kit 0.1.0, the bytes Engine serves; kit changes are Engine's");
 });
 
 test("package: both marketplaces list the plugin folder", () => {
@@ -100,6 +100,7 @@ test("package: no skill restates the page policy, which describe_hosted_app_publ
 });
 
 test("package: every page template links the kit through {{kit}}, the one value that says where the kit is", () => {
+  const kit = loadKit();
   const templates = walk(`${plugin}/skills`).filter((f) => f.endsWith("/assets/index.html"));
   assert.ok(templates.length >= 5);
   for (const file of templates) {
@@ -107,6 +108,9 @@ test("package: every page template links the kit through {{kit}}, the one value 
     assert.match(page, /href="\{\{kit\}\}ekaya-kit\.css"/, `${file}: the stylesheet comes from {{kit}}`);
     assert.match(page, /src="\{\{kit\}\}ekaya-kit\.js"/, `${file}: the script comes from {{kit}}`);
     assert.doesNotMatch(page, /(href|src)="(\.?\/)?(kit|_ekaya)\//, `${file}: no kit path written out`);
+    for (const [, path] of page.matchAll(/(?:href|src)="\{\{kit\}\}([^"]+)"/g)) {
+      assert.ok(kit.has(path), `${file}: ${path} exists in ${KIT_BASE}`);
+    }
   }
 });
 
@@ -115,6 +119,15 @@ test("package: the skill table names skills that exist", () => {
   const named = [...body.matchAll(/\| `([a-z-]+)` \|/g)].map((m) => m[1]);
   assert.ok(named.length >= 1);
   for (const name of named) assert.ok(skills.includes(name), `building-apps names ${name}, which exists`);
+});
+
+test("package: the first publication uses the Application from step 2", () => {
+  const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
+  const publish = body.split(/^\d+\. /m).find((step) => /^Publish\b/i.test(step));
+  assert.ok(publish, "building-apps has a publish step");
+  assert.match(publish, /\b(?:first|initial)\s+publication\b/i);
+  assert.match(publish, /\bstep\s+2\b/i);
+  assert.match(publish, /\bapplication_id\b/);
 });
 
 test("package: the plugin folder holds only what every directory accepts", () => {
@@ -134,9 +147,20 @@ test("package: the plugin folder holds only what every directory accepts", () =>
   assert.ok(readmeWords >= 40, "the plugin's README has at least 40 words");
 });
 
-test("package: the built kit and its file list are current", () => {
+test("package: the built kit is current", () => {
   const run = spawnSync(process.execPath, [join(root, "scripts/build-kit.mjs"), "--check"], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
-  const list = readFileSync(join(root, plugin, "skills/building-apps/references/kit-files.md"), "utf8");
-  assert.ok(list.includes("/v0.1.0/kit/"), "kit addresses use the v0.1.0 tag, which carries kit 0.1.0");
+});
+
+test("package: the skills use the versioned platform kit", () => {
+  assert.equal(KIT_BASE, "_ekaya/kit/0.1.0/");
+  const locations = [];
+  for (const file of walk(`${plugin}/skills`)) {
+    assert.ok(!file.endsWith("/kit-files.md"), `${file}: remove the staging reference`);
+    const text = readFileSync(join(root, file), "utf8");
+    assert.doesNotMatch(text, /kit-files\.md|\bstag(?:e[ds]?|ing)\s+(?:[\w*-]+\s+)*[`*]*(?:kit\b|chart\s+files?\b)/i, `${file}: use the platform kit`);
+    assert.doesNotMatch(text, /raw\.githubusercontent\.com\/ekaya-inc\/ekaya-skills\/[^\s`"'<>]+\/kit\//i, `${file}: link to the platform kit`);
+    if (file.endsWith(".md") && text.includes(`\`${KIT_BASE}\``)) locations.push(file);
+  }
+  assert.deepEqual(locations, [`${plugin}/skills/building-apps/references/kit.md`]);
 });

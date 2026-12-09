@@ -20,8 +20,8 @@ connects to `https://mcp.ekaya.ai/mcp`, and you sign in to Ekaya in your browser
 ## What it sends
 
 Your assistant sends Ekaya the requests to create tables, Requests and apps in your own Ekaya Project. The apps read
-and change only that Project's data, through Requests you approved. The assistant stages the shared UI kit into each
-app from the release tag of https://github.com/ekaya-inc/ekaya-skills.
+and change only that Project's data, through Requests you approved. Ekaya serves kit 0.1.0 to every app at
+`_ekaya/kit/0.1.0/` relative to its root.
 
 ## Use
 

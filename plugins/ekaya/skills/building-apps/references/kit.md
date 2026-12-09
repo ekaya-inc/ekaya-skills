@@ -3,6 +3,8 @@
 One stylesheet, one script, a font and, for charts, Apache ECharts. The patterns are built from it; use the same
 pieces for a page no pattern covers.
 
+Ekaya serves kit 0.1.0 to every app. Replace `{{kit}}` with `_ekaya/kit/0.1.0/` in pages at the app root.
+
 ```html
 <link rel="stylesheet" href="{{kit}}ekaya-kit.css">
 <script src="{{kit}}vendor/echarts.min.js"></script>   <!-- only on pages with charts, before the kit -->

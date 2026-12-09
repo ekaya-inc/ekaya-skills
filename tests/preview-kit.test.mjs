@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { KIT_BASE } from "../scripts/build-kit.mjs";
-import { csp } from "../scripts/lib/csp.mjs";
+import { csp } from "../scripts/lib/page-policy.mjs";
 import { PROJECT_ID, serve } from "../scripts/preview.mjs";
 
 function fetchPath(port, path, method = "GET") {
@@ -49,6 +49,8 @@ for (const [label, prefix] of [["host root", "/"], ["app root", example.base]]) 
     for (const [label, path, method] of [
       ["unknown version", "_ekaya/kit/9.9.9/ekaya-kit.css"],
       ["missing file", `${KIT_BASE}missing.css`],
+      ["Engine kit license", `${KIT_BASE}LICENSE`],
+      ["Engine kit readme", `${KIT_BASE}README.md`],
       ["unsupported method", file, "POST"],
       ["dot segment", `${KIT_BASE}./ekaya-kit.css`],
       ["parent segment", `${KIT_BASE}src/../ekaya-kit.css`],

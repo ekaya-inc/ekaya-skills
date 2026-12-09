@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PARTS = ["core", "kanban", "flow", "cohorts", "scorecard", "calendar"];
-/* The kit's own version, not the plugin's. kit/ is frozen at 0.1.0, the bytes Engine serves; the v0.1.0 tag carries it. */
+// The kit version Engine serves is independent of the plugin version.
 const VERSION = /Ekaya\.version = "([^"]+)"/.exec(readFileSync(join(root, "kit/src/core.js"), "utf8"))[1];
 export const kitVersion = () => VERSION;
 export const KIT_PREFIX = "_ekaya/kit/";

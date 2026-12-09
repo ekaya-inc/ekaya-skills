@@ -41,6 +41,19 @@ for (const [label, prefix] of [["host root", "/"], ["app root", example.base]]) 
       assert.equal(result.headers["cache-control"], "no-store");
       assert.deepEqual(result.bytes, readFileSync(new URL("../kit/ekaya-kit.css", import.meta.url)));
     });
+    for (const [name, type] of [
+      ["ekaya-kit.css", "text/css; charset=utf-8"],
+      ["vendor/echarts.min.js", "text/javascript; charset=utf-8"],
+      ["fonts/atkinson-hyperlegible-next-latin.woff2", "font/woff2"],
+    ]) {
+      await t.test(`GET ${name} serves the kit bytes with the type a nosniff page needs`, async () => {
+        const result = await fetchPath(port, `${prefix}${KIT_BASE}${name}`);
+        assert.equal(result.status, 200);
+        assert.deepEqual(result.bytes, readFileSync(new URL(`../kit/${name}`, import.meta.url)));
+        assert.equal(result.headers["content-type"], type);
+        assert.equal(result.headers["x-content-type-options"], "nosniff");
+      });
+    }
     await t.test("HEAD serves no body", async () => {
       const result = await fetchPath(port, prefix + file, "HEAD");
       assert.equal(result.status, 200);

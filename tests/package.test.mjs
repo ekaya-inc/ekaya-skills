@@ -256,6 +256,18 @@ test("package: building-apps opens reused and newly created Applications", () =>
     "describe_application follows both reuse and creation");
 });
 
+function buildingAppsCitations(markdown) {
+  const citations = [];
+  for (const paragraph of markdown.split(/\n\s*\n/)) {
+    if (!/\bbuilding-apps\b/i.test(paragraph)) continue;
+    for (const [, bold] of paragraph.matchAll(/\*\*([^*]+)\*\*/g)) {
+      const text = bold.replace(/\s+/g, " "); // A citation may wrap across lines.
+      if (!text.endsWith(":")) citations.push(text); // Skip a label such as **REQUIRED:**.
+    }
+  }
+  return citations;
+}
+
 test("package: skills refer to building-apps sections by name", () => {
   const sections = new Set(readFileSync(join(root, `${plugin}/skills/building-apps/SKILL.md`), "utf8")
     .match(/^### (.+)$/gm).map((heading) => heading.slice(4)));
@@ -265,14 +277,18 @@ test("package: skills refer to building-apps sections by name", () => {
     for (const paragraph of markdown.split(/\n\s*\n/)) {
       if (!/\bbuilding-apps\b/i.test(paragraph)) continue;
       assert.doesNotMatch(paragraph, /\bsteps?\s+(?:#\s*)?\d+\b/i, `${file}: refer to building-apps by heading`);
-      for (const [, text] of paragraph.matchAll(/\*\*([^*]+)\*\*/g)) {
-        if (text.endsWith(":")) continue; // A label such as **REQUIRED:**, not a section.
-        citations += 1;
-        assert.ok(sections.has(text), `${file}: **${text}** is not a building-apps section`);
-      }
+    }
+    for (const text of buildingAppsCitations(markdown)) {
+      citations += 1;
+      assert.ok(sections.has(text), `${file}: **${text}** is not a building-apps section`);
     }
   }
   assert.ok(citations > 0, "at least one citation of a building-apps section is checked");
+});
+
+test("package: a building-apps citation may wrap across lines", () => {
+  const markdown = "**REQUIRED:** follow `building-apps`. Use **Store data and author\nRequests** first.";
+  assert.deepEqual(buildingAppsCitations(markdown), ["Store data and author Requests"]);
 });
 
 test("package: pattern pages call only Request keys in their catalogue", () => {

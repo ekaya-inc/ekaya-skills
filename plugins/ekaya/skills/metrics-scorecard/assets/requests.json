@@ -12,7 +12,7 @@
     {
       "key": "scorecard",
       "name": "[[board_name]]: read the scorecard",
-      "description": "Everything the [[board_name]] scorecard shows, in one read: each metric that is not archived with its unit, which way is good and its target, and the number logged for it in each of the last periods (weeks or months). A period nobody logged has no row. A metric with nothing logged is one row with a null period_start; a scorecard with no metrics is one row with a null metric_key.",
+      "description": "Everything the [[board_name]] shows, in one read: each metric that is not archived with its unit, which way is good and its target, and the number logged for it in each of the last periods (weeks or months). A period nobody logged has no row. A metric with nothing logged is one row with a null period_start; a scorecard with no metrics is one row with a null metric_key.",
       "effect": "read",
       "sql": "WITH frame AS (\n  SELECT b.board_key, b.name AS board_name, b.grain,\n         date_trunc(b.grain, current_date::timestamp)::date AS current_period,\n         (date_trunc(b.grain, current_date::timestamp)\n            - (LEAST(GREATEST({{periods}}::integer, 1), 104) - 1)\n              * CASE b.grain WHEN 'month' THEN interval '1 month' ELSE interval '1 week' END)::date AS first_period\n  FROM scorecard_boards b\n  WHERE b.board_key = '[[board_key]]'\n)\nSELECT f.board_name, f.grain, f.current_period, f.first_period,\n       m.metric_key, m.name, m.unit, m.currency, m.direction, m.target, m.target_kind, m.position,\n       v.period_start, v.value, v.note\nFROM frame f\nLEFT JOIN scorecard_metrics m ON m.board_key = f.board_key AND m.archived_at IS NULL\nLEFT JOIN scorecard_values v ON v.board_key = m.board_key AND v.metric_key = m.metric_key\n     AND v.period_start BETWEEN f.first_period AND f.current_period\nORDER BY m.position, m.created_at, m.metric_key, v.period_start",
       "parameters": [
@@ -27,7 +27,7 @@
     {
       "key": "saveScorecard",
       "name": "[[board_name]]: set up the scorecard",
-      "description": "Creates the [[board_name]] scorecard, or renames it, and sets whether its numbers are logged per week or per month. Run once to set the scorecard up, before adding metrics.",
+      "description": "Creates the [[board_name]], or renames it, and sets whether its numbers are logged per week or per month. Run once to set the scorecard up, before adding metrics.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO scorecard_boards (board_key, name, grain)\nVALUES ('[[board_key]]', {{name}}, {{grain}})\nON CONFLICT (board_key) DO UPDATE SET name = EXCLUDED.name, grain = EXCLUDED.grain\nRETURNING board_key, name, grain",
@@ -53,7 +53,7 @@
     {
       "key": "logValues",
       "name": "[[board_name]]: log numbers for a period",
-      "description": "Logs or corrects the number for one or more metrics of the [[board_name]] scorecard in one period, with an optional note on each. Any date inside the week or month names it: the number is stored against the first day of that period, and logging the same metric and period again replaces the number. Returns each stored row.",
+      "description": "Logs or corrects the number for one or more metrics of the [[board_name]] in one period, with an optional note on each. Any date inside the week or month names it: the number is stored against the first day of that period, and logging the same metric and period again replaces the number. Returns each stored row.",
       "effect": "write",
       "max_affected_rows": 50,
       "sql": "INSERT INTO scorecard_values (board_key, metric_key, period_start, value, note)\nSELECT m.board_key, m.metric_key, date_trunc(b.grain, {{period_start}}::date::timestamp)::date, e.value, NULLIF(btrim(e.note), '')\nFROM jsonb_to_recordset({{entries}}::jsonb) AS e(metric_key text, value numeric, note text)\nJOIN scorecard_metrics m ON m.board_key = '[[board_key]]' AND m.metric_key = e.metric_key AND m.archived_at IS NULL\nJOIN scorecard_boards b ON b.board_key = m.board_key\nWHERE e.value IS NOT NULL\nON CONFLICT (board_key, metric_key, period_start) DO UPDATE\nSET value = EXCLUDED.value, note = EXCLUDED.note, updated_at = now()\nRETURNING metric_key, period_start, value, note",
@@ -108,7 +108,7 @@
     {
       "key": "clearValue",
       "name": "[[board_name]]: remove a logged number",
-      "description": "Removes the number logged for one metric of the [[board_name]] scorecard in one period, so that period shows as not logged.",
+      "description": "Removes the number logged for one metric of the [[board_name]] in one period, so that period shows as not logged.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "DELETE FROM scorecard_values v\nUSING scorecard_boards b\nWHERE b.board_key = '[[board_key]]' AND v.board_key = b.board_key AND v.metric_key = {{metric_key}}\n  AND v.period_start = date_trunc(b.grain, {{period_start}}::date::timestamp)::date\nRETURNING v.metric_key, v.period_start",
@@ -130,7 +130,7 @@
     {
       "key": "addMetric",
       "name": "[[board_name]]: add a metric",
-      "description": "Adds a metric to the end of the [[board_name]] scorecard. Adding the key of an archived metric brings that metric back with the numbers it had (restored is true); adding the key of a metric already on the scorecard changes nothing.",
+      "description": "Adds a metric to the end of the [[board_name]]. Adding the key of an archived metric brings that metric back with the numbers it had (restored is true); adding the key of a metric already on the scorecard changes nothing.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO scorecard_metrics (board_key, metric_key, name, unit, currency, direction, target, target_kind, position)\nSELECT '[[board_key]]', {{metric_key}}::text, {{name}}::text, {{unit}}::text,\n       CASE WHEN {{unit}}::text = 'currency' THEN upper({{currency}}::text) END,\n       {{direction}}::text, {{target}}::numeric,\n       CASE WHEN {{target}}::numeric IS NOT NULL\n            THEN COALESCE({{target_kind}}::text, CASE WHEN {{direction}}::text = 'down' THEN 'at_most' ELSE 'at_least' END) END,\n       COALESCE(max(m.position), 0) + 1\nFROM scorecard_metrics m\nWHERE m.board_key = '[[board_key]]'\nON CONFLICT (board_key, metric_key) DO UPDATE\nSET name = EXCLUDED.name, unit = EXCLUDED.unit, currency = EXCLUDED.currency, direction = EXCLUDED.direction,\n    target = EXCLUDED.target, target_kind = EXCLUDED.target_kind, position = EXCLUDED.position, archived_at = NULL\nWHERE scorecard_metrics.archived_at IS NOT NULL\nRETURNING metric_key, name, unit, currency, direction, target, target_kind, position, (created_at < now()) AS restored",
@@ -197,7 +197,7 @@
     {
       "key": "editMetric",
       "name": "[[board_name]]: edit a metric",
-      "description": "Changes the name, unit, currency, good direction and target of one metric on the [[board_name]] scorecard. Its logged numbers are kept as they are.",
+      "description": "Changes the name, unit, currency, good direction and target of one metric on the [[board_name]]. Its logged numbers are kept as they are.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE scorecard_metrics\nSET name = {{name}}, unit = {{unit}},\n    currency = CASE WHEN {{unit}}::text = 'currency' THEN upper({{currency}}::text) END,\n    direction = {{direction}}, target = {{target}},\n    target_kind = CASE WHEN {{target}}::numeric IS NOT NULL\n                       THEN COALESCE({{target_kind}}::text, CASE WHEN {{direction}}::text = 'down' THEN 'at_most' ELSE 'at_least' END) END\nWHERE board_key = '[[board_key]]' AND metric_key = {{metric_key}} AND archived_at IS NULL\nRETURNING metric_key, name, unit, currency, direction, target, target_kind, position",
@@ -264,7 +264,7 @@
     {
       "key": "archiveMetric",
       "name": "[[board_name]]: archive a metric",
-      "description": "Takes one metric off the [[board_name]] scorecard and keeps the numbers logged for it.",
+      "description": "Takes one metric off the [[board_name]] and keeps the numbers logged for it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE scorecard_metrics\nSET archived_at = now()\nWHERE board_key = '[[board_key]]' AND metric_key = {{metric_key}} AND archived_at IS NULL\nRETURNING metric_key",

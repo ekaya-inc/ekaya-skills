@@ -12,7 +12,7 @@
     {
       "key": "board",
       "name": "[[board_name]]: read the board",
-      "description": "The whole [[board_name]] board in one answer: every stage in order, and each card in it that is not archived with its value, owner, labels and the next step that is due. A stage with no cards is one row with no card.",
+      "description": "The whole [[board_name]] in one answer: every stage in order, and each card in it that is not archived with its value, owner, labels and the next step that is due. A stage with no cards is one row with no card.",
       "effect": "read",
       "sql": "WITH open_steps AS (\n  SELECT a.card_id, a.id, a.kind, a.body, a.due_on,\n         row_number() OVER (PARTITION BY a.card_id ORDER BY a.due_on, a.created_at) AS step_rank\n  FROM kanban_activities a\n  WHERE a.done_at IS NULL AND a.due_on IS NOT NULL\n)\nSELECT s.stage_key, s.name AS stage_name, s.position AS stage_position, s.kind AS stage_kind, s.wip_limit,\n       c.id, c.position, c.title, c.subtitle, c.amount, c.owner, c.labels, c.details,\n       c.stage_entered_at, c.created_at,\n       n.id AS next_activity_id, n.kind AS next_kind, n.body AS next_body, n.due_on AS next_due_on\nFROM kanban_stages s\nLEFT JOIN kanban_cards c ON c.board_key = s.board_key AND c.stage_key = s.stage_key AND c.archived_at IS NULL\nLEFT JOIN open_steps n ON n.card_id = c.id AND n.step_rank = 1\nWHERE s.board_key = '[[board_key]]'\nORDER BY s.position, c.position, c.created_at",
       "parameters": []
@@ -20,7 +20,7 @@
     {
       "key": "activity",
       "name": "[[board_name]]: list a card's history",
-      "description": "Everything recorded on one card of the [[board_name]] board: notes, calls, emails, meetings, tasks and each stage it entered, newest first.",
+      "description": "Everything recorded on one card of the [[board_name]]: notes, calls, emails, meetings, tasks and each stage it entered, newest first.",
       "effect": "read",
       "sql": "SELECT a.id, a.kind, a.body, a.due_on, a.done_at, a.from_stage_key, a.to_stage_key, a.created_at\nFROM kanban_activities a\nJOIN kanban_cards c ON c.id = a.card_id\nWHERE a.card_id = {{card_id}} AND c.board_key = '[[board_key]]'\nORDER BY a.created_at DESC",
       "parameters": [
@@ -35,7 +35,7 @@
     {
       "key": "addCard",
       "name": "[[board_name]]: add a card",
-      "description": "Adds one card to a stage of the [[board_name]] board and returns it. The database records the stage it starts in.",
+      "description": "Adds one card to a stage of the [[board_name]] and returns it. The database records the stage it starts in.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO kanban_cards (board_key, stage_key, position, title, subtitle, amount, owner, labels, details)\nVALUES ('[[board_key]]', {{stage_key}}, {{position}}, {{title}}, {{subtitle}}, {{amount}},\n        {{owner}}, COALESCE({{labels}}, '{}'::text[]), COALESCE({{details}}::jsonb, '{}'::jsonb))\nRETURNING id, stage_key, position, title, subtitle, amount, owner, labels, details, stage_entered_at, created_at",
@@ -104,7 +104,7 @@
     {
       "key": "editCard",
       "name": "[[board_name]]: edit a card",
-      "description": "Changes the name, second line, value, owner, labels and extra fields of one card on the [[board_name]] board and returns it.",
+      "description": "Changes the name, second line, value, owner, labels and extra fields of one card on the [[board_name]] and returns it.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE kanban_cards\nSET title = {{title}}, subtitle = {{subtitle}}, amount = {{amount}}, owner = {{owner}},\n    labels = COALESCE({{labels}}, '{}'::text[]), details = COALESCE({{details}}::jsonb, '{}'::jsonb),\n    updated_at = now()\nWHERE id = {{card_id}} AND board_key = '[[board_key]]'\nRETURNING id, stage_key, position, title, subtitle, amount, owner, labels, details, stage_entered_at, created_at",
@@ -167,7 +167,7 @@
     {
       "key": "moveCard",
       "name": "[[board_name]]: move a card",
-      "description": "Moves one card of the [[board_name]] board to a stage and position. It changes nothing if the card is no longer in the stage the caller saw it in. The database records the stage change in the card's history.",
+      "description": "Moves one card of the [[board_name]] to a stage and position. It changes nothing if the card is no longer in the stage the caller saw it in. The database records the stage change in the card's history.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE kanban_cards\nSET stage_key = {{to_stage_key}}, position = {{position}},\n    stage_entered_at = CASE WHEN stage_key = {{to_stage_key}} THEN stage_entered_at ELSE now() END,\n    updated_at = now()\nWHERE id = {{card_id}} AND board_key = '[[board_key]]' AND stage_key = {{from_stage_key}} AND archived_at IS NULL\nRETURNING id, stage_key, position, stage_entered_at",
@@ -201,7 +201,7 @@
     {
       "key": "archiveCard",
       "name": "[[board_name]]: archive a card",
-      "description": "Takes one card off the [[board_name]] board and keeps its history.",
+      "description": "Takes one card off the [[board_name]] and keeps its history.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE kanban_cards\nSET archived_at = now(), updated_at = now()\nWHERE id = {{card_id}} AND board_key = '[[board_key]]' AND archived_at IS NULL\nRETURNING id",
@@ -217,7 +217,7 @@
     {
       "key": "addActivity",
       "name": "[[board_name]]: log or schedule on a card",
-      "description": "Records a note, call, email, meeting or task on one card of the [[board_name]] board: already done, or due on a date as the card's next step.",
+      "description": "Records a note, call, email, meeting or task on one card of the [[board_name]]: already done, or due on a date as the card's next step.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "INSERT INTO kanban_activities (card_id, kind, body, due_on, done_at)\nSELECT c.id, {{kind}}::text, {{body}}::text, {{due_on}}::date, CASE WHEN {{done}}::boolean THEN now() END\nFROM kanban_cards c\nWHERE c.id = {{card_id}} AND c.board_key = '[[board_key]]'\nRETURNING id, card_id, kind, body, due_on, done_at, from_stage_key, to_stage_key, created_at",
@@ -264,7 +264,7 @@
     {
       "key": "completeActivity",
       "name": "[[board_name]]: complete a next step",
-      "description": "Marks one planned step on the [[board_name]] board as done.",
+      "description": "Marks one planned step on the [[board_name]] as done.",
       "effect": "write",
       "max_affected_rows": 1,
       "sql": "UPDATE kanban_activities a\nSET done_at = now()\nFROM kanban_cards c\nWHERE a.id = {{activity_id}} AND a.done_at IS NULL AND c.id = a.card_id AND c.board_key = '[[board_key]]'\nRETURNING a.id, a.card_id, a.done_at",
@@ -280,7 +280,7 @@
     {
       "key": "saveStages",
       "name": "[[board_name]]: save stages",
-      "description": "Creates or updates the stages of the [[board_name]] board: key, name, order, whether a stage is open, won or lost, and an optional limit on cards in it. Run once to set the board up, and again to rename, reorder or add stages.",
+      "description": "Creates or updates the stages of the [[board_name]]: key, name, order, whether a stage is open, won or lost, and an optional limit on cards in it. Run once to set the board up, and again to rename, reorder or add stages.",
       "effect": "write",
       "max_affected_rows": 30,
       "sql": "INSERT INTO kanban_stages (board_key, stage_key, name, position, kind, wip_limit)\nSELECT '[[board_key]]', r.stage_key, r.name, r.position, COALESCE(r.kind, 'open'), r.wip_limit\nFROM jsonb_to_recordset({{stages}}::jsonb) AS r(stage_key text, name text, position integer, kind text, wip_limit integer)\nON CONFLICT (board_key, stage_key) DO UPDATE\nSET name = EXCLUDED.name, position = EXCLUDED.position, kind = EXCLUDED.kind, wip_limit = EXCLUDED.wip_limit\nRETURNING stage_key, name, position, kind, wip_limit",
@@ -349,7 +349,7 @@
     {
       "key": "importCards",
       "name": "[[board_name]]: import cards",
-      "description": "Adds up to 200 cards to the [[board_name]] board in one call, for example from a CRM or spreadsheet export. A card whose stage is not on the board is skipped. Each card keeps the date it entered its stage, and that date starts its history.",
+      "description": "Adds up to 200 cards to the [[board_name]] in one call, for example from a CRM or spreadsheet export. A card whose stage is not on the board is skipped. Each card keeps the date it entered its stage, and that date starts its history.",
       "effect": "write",
       "max_affected_rows": 200,
       "sql": "INSERT INTO kanban_cards (board_key, stage_key, position, title, subtitle, amount, owner, labels, details, stage_entered_at, created_at)\nSELECT '[[board_key]]', s.stage_key, COALESCE(r.position, 1024), r.title, r.subtitle, r.amount, r.owner,\n       COALESCE(r.labels, '{}'::text[]), COALESCE(r.details, '{}'::jsonb),\n       COALESCE(r.stage_entered_at, now()), COALESCE(r.created_at, r.stage_entered_at, now())\nFROM jsonb_to_recordset({{cards}}::jsonb) AS r(title text, subtitle text, stage_key text, amount numeric, owner text,\n     labels text[], details jsonb, stage_entered_at timestamptz, created_at timestamptz, position double precision)\nJOIN kanban_stages s ON s.board_key = '[[board_key]]' AND s.stage_key = r.stage_key\nWHERE r.title IS NOT NULL AND r.title <> ''\nRETURNING id, stage_key, position, title, subtitle, amount, owner, labels, details, stage_entered_at, created_at",
@@ -452,7 +452,7 @@
     {
       "key": "importActivities",
       "name": "[[board_name]]: import history and next steps",
-      "description": "Adds up to 200 notes, calls, emails, meetings and tasks to cards of the [[board_name]] board in one call: past ones with the date they happened, planned ones with their due date. Rows for a card that is not on this board are skipped.",
+      "description": "Adds up to 200 notes, calls, emails, meetings and tasks to cards of the [[board_name]] in one call: past ones with the date they happened, planned ones with their due date. Rows for a card that is not on this board are skipped.",
       "effect": "write",
       "max_affected_rows": 200,
       "sql": "INSERT INTO kanban_activities (card_id, kind, body, due_on, done_at, created_at)\nSELECT c.id, r.kind, r.body, r.due_on, r.done_at, COALESCE(r.done_at, now())\nFROM jsonb_to_recordset({{activities}}::jsonb) AS r(card_id uuid, kind text, body text, due_on date, done_at timestamptz)\nJOIN kanban_cards c ON c.id = r.card_id AND c.board_key = '[[board_key]]'\nWHERE r.kind IN ('note', 'call', 'email', 'meeting', 'task') AND (r.done_at IS NOT NULL OR r.due_on IS NOT NULL)\nRETURNING id, card_id, kind, body, due_on, done_at, created_at",

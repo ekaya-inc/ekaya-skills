@@ -2,14 +2,18 @@
 // These checks read the files; the pattern tests run the SQL.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, globSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { statements } from "../scripts/lib/sql.mjs";
+import { fill, statements } from "../scripts/lib/sql.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const base = join(root, "plugins/ekaya/skills");
 const patterns = readdirSync(base).filter((name) => existsSync(join(base, name, "assets/requests.json")));
+const examples = globSync("examples/*/example.json", { cwd: root }).map((path) => ({
+  path,
+  ...JSON.parse(readFileSync(join(root, path), "utf8")),
+}));
 const TYPES = new Set(["string", "integer", "decimal", "uuid", "date", "timestamp", "timestamptz", "boolean", "string[]", "integer[]", "timestamp[]", "timestamptz[]", "json"]);
 const strip = (sql) => sql.replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, "");
 
@@ -168,6 +172,35 @@ for (const name of patterns) {
         if (Object.hasOwn(parameter, "example")) {
           checkExample(parameter.example, parameter.type, parameter.schema, where);
           if (parameter.enum) assert.ok(parameter.enum.includes(parameter.example), `${where}: example must be in the parameter enum`);
+        }
+      }
+    }
+  });
+
+  test(`${name}: Request names and descriptions avoid doubled nouns`, () => {
+    const suggested = {};
+    const nameSuffixes = [];
+    for (const [token, description] of Object.entries(file.tokens)) {
+      const suggestion = /\bfor example (.+)$/.exec(description);
+      assert.ok(suggestion, `${name}/${token}: token description needs a suggested value`);
+      suggested[token] = suggestion[1];
+      if (token.endsWith("_name")) {
+        const noun = /^The ([a-z]+)'s name\b/i.exec(description);
+        assert.ok(noun, `${name}/${token}: token description needs to name the pattern noun`);
+        nameSuffixes.push(new RegExp(String.raw`\[\[${token}\]\]\s+${noun[1]}\b`, "i"));
+      }
+    }
+    const matchingExamples = examples.filter((example) => example.skill === name);
+    assert.ok(matchingExamples.length > 0, `${name}: needs a matching example.json`);
+    const fills = [["suggested values", suggested], ...matchingExamples.map(({ path, tokens }) => [path, tokens])];
+    for (const request of file.requests) {
+      for (const field of ["name", "description"]) {
+        const where = `${name}/${request.key}/${field}`;
+        for (const [source, tokens] of fills) {
+          assert.doesNotMatch(fill(request[field], tokens), /\b(\w+)\s+\1\b/i, `${where}: repeated word with ${source}`);
+        }
+        for (const suffix of nameSuffixes) {
+          assert.doesNotMatch(request[field], suffix, `${where}: pattern noun follows a name token`);
         }
       }
     }

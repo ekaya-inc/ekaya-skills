@@ -178,8 +178,9 @@ origins it loads from in its `example.json` as
 
 ### Kit build
 
-Ekaya serves kit 0.1.0 to every app at `_ekaya/kit/0.1.0/` relative to its root. This repository's `kit/` mirrors
-the files Engine serves. Changes to the kit go to Engine as a new kit version. See `AGENTS.md`.
+Ekaya serves kit 0.1.0 to every app at `_ekaya/kit/0.1.0/` relative to its root. The preview serves the kit files
+mirrored in `kit/`. Engine also serves the kit's `LICENSE` and `README.md`. Both are absent from `kit/` and return
+404 in the preview. Changes to the kit go to Engine as a new kit version. See `AGENTS.md`.
 
 ```
 node scripts/build-kit.mjs

@@ -35,7 +35,8 @@
         {
           "name": "name",
           "type": "string",
-          "description": "The scorecard's name as the person says it"
+          "description": "The scorecard's name as the person says it",
+          "example": "Weekly scorecard"
         },
         {
           "name": "grain",
@@ -44,7 +45,8 @@
             "week",
             "month"
           ],
-          "description": "Whether numbers are logged per week (weeks start on Monday) or per month"
+          "description": "Whether numbers are logged per week (weeks start on Monday) or per month",
+          "example": "week"
         }
       ]
     },
@@ -114,12 +116,14 @@
         {
           "name": "metric_key",
           "type": "string",
-          "description": "The metric"
+          "description": "The metric",
+          "example": "mrr"
         },
         {
           "name": "period_start",
           "type": "date",
-          "description": "Any day in the week or month to clear"
+          "description": "Any day in the week or month to clear",
+          "example": "2026-03-09"
         }
       ]
     },
@@ -134,12 +138,14 @@
         {
           "name": "metric_key",
           "type": "string",
-          "description": "A short key for the metric, lowercase with hyphens, for example new-customers"
+          "description": "A short key for the metric, lowercase with hyphens, for example new-customers",
+          "example": "qualified-leads"
         },
         {
           "name": "name",
           "type": "string",
-          "description": "The metric's name as people say it"
+          "description": "The metric's name as people say it",
+          "example": "Qualified leads"
         },
         {
           "name": "unit",
@@ -150,7 +156,8 @@
             "percent",
             "duration_hours"
           ],
-          "description": "What kind of number it is"
+          "description": "What kind of number it is",
+          "example": "number"
         },
         {
           "name": "currency",
@@ -166,7 +173,8 @@
             "up",
             "down"
           ],
-          "description": "Which way is good: up for revenue, down for churn"
+          "description": "Which way is good: up for revenue, down for churn",
+          "example": "up"
         },
         {
           "name": "target",
@@ -197,12 +205,14 @@
         {
           "name": "metric_key",
           "type": "string",
-          "description": "The metric"
+          "description": "The metric",
+          "example": "mrr"
         },
         {
           "name": "name",
           "type": "string",
-          "description": "The metric's name as people say it"
+          "description": "The metric's name as people say it",
+          "example": "Monthly recurring revenue"
         },
         {
           "name": "unit",
@@ -213,7 +223,8 @@
             "percent",
             "duration_hours"
           ],
-          "description": "What kind of number it is"
+          "description": "What kind of number it is",
+          "example": "currency"
         },
         {
           "name": "currency",
@@ -229,7 +240,8 @@
             "up",
             "down"
           ],
-          "description": "Which way is good: up for revenue, down for churn"
+          "description": "Which way is good: up for revenue, down for churn",
+          "example": "up"
         },
         {
           "name": "target",
@@ -260,7 +272,8 @@
         {
           "name": "metric_key",
           "type": "string",
-          "description": "The metric"
+          "description": "The metric",
+          "example": "website-visitors"
         }
       ]
     }

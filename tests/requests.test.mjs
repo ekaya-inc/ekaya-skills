@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { statements } from "../scripts/lib/sql.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -11,6 +12,103 @@ const base = join(root, "plugins/ekaya/skills");
 const patterns = readdirSync(base).filter((name) => existsSync(join(base, name, "assets/requests.json")));
 const TYPES = new Set(["string", "integer", "decimal", "uuid", "date", "timestamp", "timestamptz", "boolean", "string[]", "integer[]", "timestamp[]", "timestamptz[]", "json"]);
 const strip = (sql) => sql.replace(/'(?:[^']|'')*'/g, "''").replace(/--[^\n]*/g, "");
+
+const JSON_SCHEMA_KEYWORDS = new Set(["type", "enum", "pattern", "minItems", "maxItems", "required", "additionalProperties", "properties", "items"]);
+const JSON_TYPES = {
+  array: Array.isArray,
+  boolean: (value) => typeof value === "boolean",
+  integer: Number.isInteger,
+  null: (value) => value === null,
+  number: Number.isFinite,
+  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
+  string: (value) => typeof value === "string",
+};
+
+// Check every part of the schema, even where a sample omits a property or has an empty array.
+function checkSchema(schema, where) {
+  assert.ok(JSON_TYPES.object(schema), `${where}: expected a JSON Schema object`);
+  for (const keyword of Object.keys(schema)) {
+    assert.ok(JSON_SCHEMA_KEYWORDS.has(keyword), `${where}: unsupported JSON Schema keyword ${keyword}`);
+  }
+  if (schema.type !== undefined) {
+    for (const type of [schema.type].flat()) {
+      assert.ok(Object.hasOwn(JSON_TYPES, type), `${where}: unsupported JSON Schema type ${type}`);
+    }
+  }
+  for (const [key, property] of Object.entries(schema.properties ?? {})) checkSchema(property, `${where}.${key}`);
+  if (schema.items !== undefined) checkSchema(schema.items, `${where}[]`);
+  if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
+    checkSchema(schema.additionalProperties, `${where}.*`);
+  }
+}
+
+function checkJson(value, schema, where) {
+  if (schema.type !== undefined) {
+    assert.ok([schema.type].flat().some((type) => JSON_TYPES[type](value)), `${where}: expected JSON type ${schema.type}`);
+  }
+  if (schema.enum) {
+    assert.ok(schema.enum.some((choice) => isDeepStrictEqual(choice, value)), `${where}: expected a value from the schema enum`);
+  }
+  if (typeof value === "string" && schema.pattern !== undefined) {
+    assert.match(value, new RegExp(schema.pattern), `${where}: expected pattern ${schema.pattern}`);
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined) assert.ok(value.length >= schema.minItems, `${where}: expected at least ${schema.minItems} items`);
+    if (schema.maxItems !== undefined) assert.ok(value.length <= schema.maxItems, `${where}: expected at most ${schema.maxItems} items`);
+    if (schema.items) value.forEach((item, index) => checkJson(item, schema.items, `${where}[${index}]`));
+  }
+  if (JSON_TYPES.object(value)) {
+    for (const key of schema.required ?? []) {
+      assert.ok(Object.hasOwn(value, key), `${where}: missing required property ${key}`);
+    }
+    const properties = schema.properties ?? {};
+    for (const [key, item] of Object.entries(value)) {
+      if (Object.hasOwn(properties, key)) {
+        checkJson(item, properties[key], `${where}.${key}`);
+      } else if (schema.additionalProperties !== undefined) {
+        assert.notEqual(schema.additionalProperties, false, `${where}: unexpected property ${key}`);
+        checkJson(item, schema.additionalProperties, `${where}.${key}`);
+      }
+    }
+  }
+}
+
+function checkExample(value, type, schema, where) {
+  const isString = typeof value === "string";
+  switch (type) {
+    case "uuid":
+      assert.ok(isString && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value), `${where}: expected a UUID`);
+      break;
+    case "date": {
+      const date = new Date(isString ? value : NaN);
+      assert.ok(isString && /^\d{4}-\d{2}-\d{2}$/.test(value) && !value.startsWith("0000-") &&
+        Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value, `${where}: expected a calendar date (YYYY-MM-DD)`);
+      break;
+    }
+    case "timestamp":
+    case "timestamptz":
+      assert.ok(isString && Number.isFinite(Date.parse(value)), `${where}: expected a parseable timestamp`);
+      break;
+    case "integer":
+      assert.ok(Number.isInteger(value), `${where}: expected an integer`);
+      break;
+    case "decimal":
+      assert.ok(Number.isFinite(value), `${where}: expected a finite number`);
+      break;
+    case "boolean":
+      assert.equal(typeof value, "boolean", `${where}: expected a boolean`);
+      break;
+    case "string":
+      assert.ok(isString && value.trim().length > 0, `${where}: expected a non-empty string`);
+      break;
+    case "json":
+      checkJson(value, schema, where);
+      break;
+    default:
+      assert.ok(type.endsWith("[]") && Array.isArray(value), `${where}: expected a ${type} array`);
+      value.forEach((item, index) => checkExample(item, type.slice(0, -2), undefined, `${where}[${index}]`));
+  }
+}
 
 for (const name of patterns) {
   const file = JSON.parse(readFileSync(join(base, name, "assets/requests.json"), "utf8"));
@@ -56,6 +154,22 @@ for (const name of patterns) {
         assert.match(sql, /^\s*(SELECT|WITH)\b/i);
       }
       assert.ok(Object.keys(file.tokens).some((t) => request.sql.includes(`[[${t}]]`)), `${where}: scoped to one instance by a [[token]]`);
+    }
+  });
+
+  test(`${name}: required parameters have sample values and all examples are valid`, () => {
+    for (const request of file.requests) {
+      for (const parameter of request.parameters ?? []) {
+        const where = `${name}/${request.key}/${parameter.name}`;
+        if (parameter.required !== false) {
+          assert.ok(parameter.example != null || parameter.default != null, `${where}: required parameter has no example or default`);
+        }
+        if (parameter.type === "json") checkSchema(parameter.schema, where);
+        if (Object.hasOwn(parameter, "example")) {
+          checkExample(parameter.example, parameter.type, parameter.schema, where);
+          if (parameter.enum) assert.ok(parameter.enum.includes(parameter.example), `${where}: example must be in the parameter enum`);
+        }
+      }
     }
   });
 }

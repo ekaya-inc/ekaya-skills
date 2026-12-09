@@ -74,7 +74,8 @@
         {
           "name": "subject",
           "type": "string",
-          "description": "Who it is: an email, a name or an id from another tool. Unique within the funnel"
+          "description": "Who it is: an email, a name or an id from another tool. Unique within the funnel",
+          "example": "visitor-nl-0001"
         },
         {
           "name": "channel",
@@ -108,12 +109,14 @@
         {
           "name": "subject",
           "type": "string",
-          "description": "The person, exactly as they were added"
+          "description": "The person, exactly as they were added",
+          "example": "visitor-nl-0001"
         },
         {
           "name": "stage_key",
           "type": "string",
-          "description": "The stage they reached"
+          "description": "The stage they reached",
+          "example": "signed_up"
         },
         {
           "name": "reached_at",
@@ -135,7 +138,8 @@
         {
           "name": "channel",
           "type": "string",
-          "description": "The channel, spelled the same way as on its people"
+          "description": "The channel, spelled the same way as on its people",
+          "example": "Paid search"
         },
         {
           "name": "month",
@@ -146,7 +150,8 @@
         {
           "name": "amount",
           "type": "decimal",
-          "description": "The whole month's spend in the funnel's currency"
+          "description": "The whole month's spend in the funnel's currency",
+          "example": 1800.5
         }
       ]
     },
@@ -162,6 +167,18 @@
           "name": "stages",
           "type": "json",
           "description": "The stages, at most 20",
+          "example": [
+            {
+              "stage_key": "visited",
+              "name": "Visited",
+              "position": 1
+            },
+            {
+              "stage_key": "signed_up",
+              "name": "Signed up",
+              "position": 2
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -203,6 +220,14 @@
           "name": "people",
           "type": "json",
           "description": "The people, at most 200",
+          "example": [
+            {
+              "subject": "visitor-nl-0001",
+              "channel": "Newsletter",
+              "campaign": "Launch issue",
+              "started_on": "2026-03-09"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -253,6 +278,13 @@
           "name": "progress",
           "type": "json",
           "description": "The stages reached, at most 200",
+          "example": [
+            {
+              "subject": "visitor-nl-0001",
+              "stage_key": "activated",
+              "reached_at": "2026-03-12T14:30:00Z"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,

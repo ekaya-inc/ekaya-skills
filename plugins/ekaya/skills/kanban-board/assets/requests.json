@@ -43,17 +43,20 @@
         {
           "name": "stage_key",
           "type": "string",
-          "description": "The stage the card starts in"
+          "description": "The stage the card starts in",
+          "example": "researching"
         },
         {
           "name": "position",
           "type": "decimal",
-          "description": "Order within the stage; lower comes first"
+          "description": "Order within the stage; lower comes first",
+          "example": 3072
         },
         {
           "name": "title",
           "type": "string",
-          "description": "The card's name"
+          "description": "The card's name",
+          "example": "Mei Tanaka"
         },
         {
           "name": "subtitle",
@@ -109,12 +112,14 @@
         {
           "name": "card_id",
           "type": "uuid",
-          "description": "The card"
+          "description": "The card",
+          "example": "1affdb5d-4540-411b-b9d3-8b36546c5da2"
         },
         {
           "name": "title",
           "type": "string",
-          "description": "The card's name"
+          "description": "The card's name",
+          "example": "Hannah Lindqvist"
         },
         {
           "name": "subtitle",
@@ -170,22 +175,26 @@
         {
           "name": "card_id",
           "type": "uuid",
-          "description": "The card"
+          "description": "The card",
+          "example": "1affdb5d-4540-411b-b9d3-8b36546c5da2"
         },
         {
           "name": "from_stage_key",
           "type": "string",
-          "description": "The stage the caller saw the card in"
+          "description": "The stage the caller saw the card in",
+          "example": "contacted"
         },
         {
           "name": "to_stage_key",
           "type": "string",
-          "description": "The stage to move it to"
+          "description": "The stage to move it to",
+          "example": "meeting"
         },
         {
           "name": "position",
           "type": "decimal",
-          "description": "Order within the new stage; lower comes first"
+          "description": "Order within the new stage; lower comes first",
+          "example": 8704
         }
       ]
     },
@@ -200,7 +209,8 @@
         {
           "name": "card_id",
           "type": "uuid",
-          "description": "The card"
+          "description": "The card",
+          "example": "1affdb5d-4540-411b-b9d3-8b36546c5da2"
         }
       ]
     },
@@ -215,7 +225,8 @@
         {
           "name": "card_id",
           "type": "uuid",
-          "description": "The card"
+          "description": "The card",
+          "example": "1affdb5d-4540-411b-b9d3-8b36546c5da2"
         },
         {
           "name": "kind",
@@ -227,7 +238,8 @@
             "meeting",
             "task"
           ],
-          "description": "What it is"
+          "description": "What it is",
+          "example": "call"
         },
         {
           "name": "body",
@@ -244,7 +256,8 @@
         {
           "name": "done",
           "type": "boolean",
-          "description": "True when it has already happened"
+          "description": "True when it has already happened",
+          "example": true
         }
       ]
     },
@@ -259,7 +272,8 @@
         {
           "name": "activity_id",
           "type": "uuid",
-          "description": "The planned step"
+          "description": "The planned step",
+          "example": "60600e67-2de6-4c8f-a1ee-f9fcd69ed3cf"
         }
       ]
     },
@@ -275,6 +289,20 @@
           "name": "stages",
           "type": "json",
           "description": "The stages, at most 30",
+          "example": [
+            {
+              "stage_key": "researching",
+              "name": "Researching",
+              "position": 1,
+              "kind": "open"
+            },
+            {
+              "stage_key": "contacted",
+              "name": "Contacted",
+              "position": 2,
+              "kind": "open"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -330,6 +358,21 @@
           "name": "cards",
           "type": "json",
           "description": "The cards to add, at most 200",
+          "example": [
+            {
+              "title": "Hannah Lindqvist",
+              "subtitle": "Pinecone Partners",
+              "stage_key": "contacted",
+              "amount": 400000,
+              "labels": [
+                "Warm intro"
+              ],
+              "details": {
+                "email": "hannah@pinecone.example",
+                "website": "https://pinecone.example"
+              }
+            }
+          ],
           "schema": {
             "type": "array",
             "maxItems": 200,
@@ -418,6 +461,14 @@
           "name": "activities",
           "type": "json",
           "description": "The history and next steps to add, at most 200",
+          "example": [
+            {
+              "card_id": "1affdb5d-4540-411b-b9d3-8b36546c5da2",
+              "kind": "email",
+              "body": "Sent the updated investor deck",
+              "done_at": "2026-03-09T14:30:00Z"
+            }
+          ],
           "schema": {
             "type": "array",
             "maxItems": 200,

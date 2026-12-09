@@ -47,22 +47,26 @@
         {
           "name": "title",
           "type": "string",
-          "description": "What it is, in a few words"
+          "description": "What it is, in a few words",
+          "example": "Pricing guide launch email"
         },
         {
           "name": "on_date",
           "type": "date",
-          "description": "The day it is planned for"
+          "description": "The day it is planned for",
+          "example": "2026-03-11"
         },
         {
           "name": "category_key",
           "type": "string",
-          "description": "The category it belongs to"
+          "description": "The category it belongs to",
+          "example": "newsletter"
         },
         {
           "name": "status_key",
           "type": "string",
-          "description": "The status it starts in"
+          "description": "The status it starts in",
+          "example": "scheduled"
         },
         {
           "name": "notes",
@@ -89,22 +93,26 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "title",
           "type": "string",
-          "description": "What it is, in a few words"
+          "description": "What it is, in a few words",
+          "example": "Pricing guide release email"
         },
         {
           "name": "on_date",
           "type": "date",
-          "description": "The day it is planned for"
+          "description": "The day it is planned for",
+          "example": "2026-03-11"
         },
         {
           "name": "category_key",
           "type": "string",
-          "description": "The category it belongs to"
+          "description": "The category it belongs to",
+          "example": "newsletter"
         },
         {
           "name": "notes",
@@ -131,17 +139,20 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "from_date",
           "type": "date",
-          "description": "The day the caller saw the item on"
+          "description": "The day the caller saw the item on",
+          "example": "2026-03-11"
         },
         {
           "name": "to_date",
           "type": "date",
-          "description": "The day to move it to"
+          "description": "The day to move it to",
+          "example": "2026-03-12"
         }
       ]
     },
@@ -156,12 +167,14 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         },
         {
           "name": "status_key",
           "type": "string",
-          "description": "The status to give it"
+          "description": "The status to give it",
+          "example": "published"
         }
       ]
     },
@@ -176,7 +189,8 @@
         {
           "name": "item_id",
           "type": "uuid",
-          "description": "The item"
+          "description": "The item",
+          "example": "eec24cbd-6b4a-40f7-aee3-c55354eafb95"
         }
       ]
     },
@@ -192,6 +206,18 @@
           "name": "categories",
           "type": "json",
           "description": "The categories, at most 20; the first eight get distinct colors",
+          "example": [
+            {
+              "category_key": "newsletter",
+              "name": "Newsletter",
+              "position": 1
+            },
+            {
+              "category_key": "linkedin",
+              "name": "LinkedIn",
+              "position": 2
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,
@@ -233,6 +259,20 @@
           "name": "statuses",
           "type": "json",
           "description": "The steps, at most 12",
+          "example": [
+            {
+              "status_key": "drafted",
+              "name": "Drafted",
+              "position": 2,
+              "kind": "open"
+            },
+            {
+              "status_key": "published",
+              "name": "Published",
+              "position": 4,
+              "kind": "done"
+            }
+          ],
           "schema": {
             "type": "array",
             "minItems": 1,

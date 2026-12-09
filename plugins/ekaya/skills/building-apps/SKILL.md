@@ -35,8 +35,9 @@ description before calling it. If no Ekaya tool is available, tell the person to
 Building needs a Project Administrator. The answer from `describe_project` shows whether the person is an
 Administrator. If they lack that Role, say so and stop.
 
-If `describe_project` lists an Application for this app, open it with `describe_application` and follow its next
-action. Use `create_application` only when none matches, with the outcome in the person's own words.
+If `describe_project` lists an Application for this app, use it. Otherwise create one with `create_application`,
+with the outcome in the person's own words. Either way, open it with `describe_application` and follow its next
+action.
 
 ### Store data and author Requests
 

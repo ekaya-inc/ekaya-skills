@@ -243,6 +243,19 @@ test("package: building-apps follows the published recipe sections in order", ()
   assert.deepEqual(body.match(/^### .+$/gm), sections.map((heading) => `#${heading}`));
 });
 
+test("package: building-apps opens reused and newly created Applications", () => {
+  const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
+  const open = body.split(/^### Open the Application\n/m)[1]?.split(/^### /m)[0];
+  assert.ok(open, "building-apps has an Application opening section");
+  const instructions = [
+    "If `describe_project` lists an Application for this app, use it.",
+    "Otherwise create one with `create_application`, with the outcome in the person's own words.",
+    "Either way, open it with `describe_application` and follow its next action.",
+  ].join(" ");
+  assert.ok(open.replace(/\s+/g, " ").includes(instructions),
+    "describe_application follows both reuse and creation");
+});
+
 test("package: skills refer to building-apps sections by name", () => {
   for (const file of walk(`${plugin}/skills`).filter((path) => path.endsWith(".md"))) {
     const markdown = readFileSync(join(root, file), "utf8");

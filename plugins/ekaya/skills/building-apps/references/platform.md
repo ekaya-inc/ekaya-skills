@@ -33,10 +33,7 @@ page or Request that leaves a pattern keeps working.
 
 ## The page
 
-- What the page may load is stated by `describe_hosted_app_publishing`. Declare every outside origin the page loads
-  anything from in `external_hosts`; a page built on the pattern and the kit declares none.
+- A page built on the pattern and the kit declares no outside origins.
 - An app holds at most 500 files of at most 5 MiB each. Allowed types are listed in `publish_app_version`.
-- The page calls only Requests its published version records. Pass every id in `requests` and publish with
-  `strict_recording: true` so the list is exact.
 - A Request with a confirmation policy answers `confirmation_required` and waits for a person on Ekaya's approval
   page; the kit shows that as a banner with a link to it.

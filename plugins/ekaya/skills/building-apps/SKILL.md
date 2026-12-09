@@ -6,9 +6,8 @@ license: Apache-2.0
 
 # Building apps on Ekaya
 
-Ekaya hosts small web apps that read and change a person's data only through approved Requests. This skill is the
-ground rules every Ekaya app follows. A pattern skill adds the tested data model and page for one kind of app, in
-its `assets` folder: `schema.sql`, `requests.json` and `index.html`.
+Follow Ekaya's build-app recipe in `references/build-app-recipe.md` for the order of work and which tool's
+description states each rule. A pattern skill adds a tested data model and page in its `assets` folder.
 
 ## Choose the pattern first
 
@@ -25,31 +24,36 @@ below. Ask what the person will do with the app before choosing: the same data c
 
 ## Ekaya's tools
 
-The Ekaya tools have a different prefix in each assistant. Match on the name after the last `__`, for example
-`publish_app_version`. Each tool's description is the contract: read it before the first call and follow it where it
-is more specific than this skill. If no Ekaya tool is available, tell the person to connect Ekaya
+The Ekaya tools have a different prefix in each assistant. Match on the name after the last `__`. Read each tool's
+description before calling it. If no Ekaya tool is available, tell the person to connect Ekaya
 (https://mcp.ekaya.ai/mcp) and stop.
 
 ## Build order
 
-1. `describe_project`. Building needs an Administrator; if the person is not one, say so and stop.
-2. If `describe_project` lists an Application for this app, call `describe_application` and follow its next action.
-   Otherwise call `create_application` with the person's outcome in their own words, then `describe_application`.
-3. Tell the person, in their words, what you will create: the tables and what each holds, and that you will add them
-   to their Project Database. Go ahead once they agree.
-4. Tables: check `get_schema` first. Each pattern's tables carry its prefix (`kanban_`, `funnel_` ...) and hold
-   every instance of that pattern, so a second board reuses them. Otherwise pass the pattern's `schema.sql`
-   to `propose_project_database_migration` (each blank-line-separated block is one statement), then
-   `apply_project_database_migration`.
-5. Requests: create each entry of the pattern's `requests.json` with `create_approved_query`. Replace every
-   `[[name]]` with the value for this instance, pass `parameters` and `max_affected_rows` as given, tag each with the
-   file's tags, and keep each returned id.
-6. Page: copy the pattern's `index.html`, change the words to the person's, put each Request id where the page
-   says `{{request:<key>}}`, and put the kit base from `references/kit.md` where it says `{{kit}}`.
-7. Publish: read `describe_hosted_app_publishing`, then use `publish_app_version` with the page and every Request id.
-   On the first publication, pass the Application from step 2 as `application_id`. Enable strict recording.
-8. Give the person the app's address. Sharing it is their decision: offer `set_app_access` and explain what the Role
-   will be able to read and change.
+### Open the Application
+
+Building needs a Project Administrator. Check the person's Role from the Project response in the recipe. If they
+lack that Role, say so and stop. Use the person's own words for the Application outcome.
+
+### Store data and author Requests
+
+1. Check `get_schema` first. Each pattern's prefixed tables hold every instance of that pattern, so a second board
+   reuses them. If the tables are missing, tell the person what each table will hold and that you will add it to
+   their Project Database. Once they agree, pass the pattern's `schema.sql` to `propose_project_database_migration`
+   (each blank-line-separated block is one statement), then use `apply_project_database_migration`.
+2. Create each entry of the pattern's `requests.json` with `create_approved_query`. Replace every `[[name]]` with
+   the value for this instance, pass `parameters` and `max_affected_rows` as given, tag each with the file's tags,
+   and keep each returned id.
+
+### Write the page, publish it, and share it
+
+Copy the pattern's `index.html` and change the words to the person's. Fill each `{{request:<key>}}` with its Request
+id and `{{kit}}` with the kit base from `references/kit.md`.
+
+On the first publication, pass the Application from **Open the Application** as `application_id`.
+
+Give the person the app's address. Before sharing, explain what the Role will be able to read and change, and let
+the person decide whether to share it.
 
 ## Rules every app keeps
 

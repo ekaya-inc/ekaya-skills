@@ -5,12 +5,15 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, lstatSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { KIT_BASE } from "../scripts/build-kit.mjs";
 import { loadKit } from "../scripts/lib/kit.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const json = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const plugin = "plugins/ekaya";
+const vendor = "vendor/ekaya-recipes/v1";
+const buildAppRecipe = `${plugin}/skills/building-apps/references/build-app-recipe.md`;
 const claude = json(`${plugin}/.claude-plugin/plugin.json`);
 const portable = json(`${plugin}/plugin.json`);
 
@@ -30,6 +33,72 @@ function frontmatter(path) {
   })) };
 }
 const skills = readdirSync(join(root, plugin, "skills")).filter((name) => existsSync(join(root, plugin, "skills", name, "SKILL.md")));
+
+test("package: vendored recipe files match Engine's published checksums", () => {
+  const checksums = `${vendor}/checksums.json`;
+  const artifacts = {
+    "tool-manifest.json": `${vendor}/tool-manifest.json`,
+    "hosted-app-page-policy.json": `${vendor}/hosted-app-page-policy.json`,
+    "hosted-app-kit.json": `${vendor}/hosted-app-kit.json`,
+    "skills/build-app/v1/SKILL.md": buildAppRecipe,
+  };
+  const published = json(checksums);
+  assert.equal(published.format_version, 1);
+  const vendorFiles = Object.values(artifacts).filter((path) => path.startsWith(`${vendor}/`));
+  assert.deepEqual(walk("vendor").sort(), [checksums, ...vendorFiles].sort());
+  for (const [publishedPath, localPath] of Object.entries(artifacts)) {
+    const hex = createHash("sha256").update(readFileSync(join(root, localPath))).digest("hex");
+    assert.equal(`sha256:${hex}`, published.files[publishedPath], localPath);
+  }
+});
+
+// API fields and kit error kinds used in shared docs, outside a pattern's assets.
+const nonToolNames = {
+  [`${plugin}/skills/building-apps/SKILL.md`]: new Set(["application_id", "max_affected_rows"]), // Tool parameters.
+  [`${plugin}/skills/building-apps/references/platform.md`]: new Set([
+    "max_affected_rows", // Request parameter.
+    "owner_sub", // Column for per-viewer rows.
+    "confirmation_required", // Request response status.
+  ]),
+  [`${plugin}/skills/building-apps/references/kit.md`]: new Set(["not_found", "too_large", "sign_in"]), // Kit errors.
+  [buildAppRecipe]: new Set(["strict_recording"]), // Publication parameter.
+};
+const snakeCase = /\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g;
+const inlineIdentifier = /(?<!`)`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`(?!`)/g;
+
+function checkToolNames(file, markdown, tools, assetNames) {
+  // Engine's recipe spells tool names in plain text. Plugin-authored Markdown uses inline code.
+  const tokens = file === buildAppRecipe ? snakeCase : inlineIdentifier;
+  for (const [token, identifier] of markdown.matchAll(tokens)) {
+    const name = identifier ?? token;
+    assert.ok(tools.has(name) || assetNames?.has(name) || nonToolNames[file]?.has(name),
+      `${file}: unknown tool or identifier \`${name}\``);
+  }
+}
+
+test("package: named tools exist in Engine's tool manifest", () => {
+  const tools = new Set(json(`${vendor}/tool-manifest.json`).tools.map(({ name }) => name));
+  const patternAssets = new Map();
+  for (const skill of skills) {
+    const dir = `${plugin}/skills/${skill}/assets`;
+    if (!existsSync(join(root, dir))) continue;
+    const names = ["schema.sql", "requests.json", "index.html"].flatMap((name) =>
+      readFileSync(join(root, dir, name), "utf8").match(snakeCase) ?? []);
+    patternAssets.set(skill, new Set(names));
+  }
+  for (const file of walk(plugin).filter((path) => path.endsWith(".md"))) {
+    const skill = /^plugins\/ekaya\/skills\/([^/]+)\//.exec(file)?.[1];
+    checkToolNames(file, readFileSync(join(root, file), "utf8"), tools, patternAssets.get(skill));
+  }
+});
+
+test("package: the tool-name check rejects a misspelled tool", () => {
+  const tools = new Set(json(`${vendor}/tool-manifest.json`).tools.map(({ name }) => name));
+  const file = `${plugin}/skills/building-apps/SKILL.md`;
+  assert.throws(() => checkToolNames(file, "Call `publish_app_versions`.", tools), {
+    message: `${file}: unknown tool or identifier \`publish_app_versions\``,
+  });
+});
 
 test("package: both manifests describe the same plugin", () => {
   for (const field of ["name", "version", "description", "license", "homepage", "repository"]) {
@@ -121,13 +190,20 @@ test("package: the skill table names skills that exist", () => {
   for (const name of named) assert.ok(skills.includes(name), `building-apps names ${name}, which exists`);
 });
 
-test("package: the first publication uses the Application from step 2", () => {
+test("package: building-apps follows the published recipe sections in order", () => {
   const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
-  const publish = body.split(/^\d+\. /m).find((step) => /^Publish\b/i.test(step));
-  assert.ok(publish, "building-apps has a publish step");
-  assert.match(publish, /\b(?:first|initial)\s+publication\b/i);
-  assert.match(publish, /\bstep\s+2\b/i);
-  assert.match(publish, /\bapplication_id\b/);
+  const recipe = readFileSync(join(root, buildAppRecipe), "utf8");
+  const sections = recipe.match(/^## .+$/gm);
+  assert.match(body, /`references\/build-app-recipe\.md`/);
+  assert.ok(sections.length === 3);
+  assert.deepEqual(body.match(/^### .+$/gm), sections.map((heading) => `#${heading}`));
+});
+
+test("package: the first publication uses the Application opened at the start", () => {
+  const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
+  const publish = body.split(/^### Write the page, publish it, and share it\n/m)[1]?.split(/^## /m)[0];
+  assert.ok(publish, "building-apps has a publication section");
+  assert.match(publish, /\bfirst publication\b[^.]+\bApplication\b[^.]+\bOpen the Application\b[^.]+`application_id`/);
 });
 
 test("package: the plugin folder holds only what every directory accepts", () => {

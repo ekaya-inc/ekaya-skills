@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "checksum": "sha256:fe41f31652b51f8c0285a64f179ae7bc7df83120f4b07b89d783f64285b23a57",
+  "directives": [
+    {
+      "name": "default-src",
+      "fixed_sources": [
+        "'self'"
+      ],
+      "external_hosts": false
+    },
+    {
+      "name": "base-uri",
+      "fixed_sources": [
+        "'self'"
+      ],
+      "external_hosts": false
+    },
+    {
+      "name": "frame-ancestors",
+      "fixed_sources": [
+        "'none'"
+      ],
+      "external_hosts": false
+    },
+    {
+      "name": "form-action",
+      "fixed_sources": [
+        "'self'"
+      ],
+      "external_hosts": false
+    },
+    {
+      "name": "object-src",
+      "fixed_sources": [
+        "'none'"
+      ],
+      "external_hosts": false
+    },
+    {
+      "name": "script-src",
+      "fixed_sources": [
+        "'self'",
+        "'unsafe-inline'"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "style-src",
+      "fixed_sources": [
+        "'self'",
+        "'unsafe-inline'"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "img-src",
+      "fixed_sources": [
+        "'self'",
+        "data:",
+        "blob:"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "font-src",
+      "fixed_sources": [
+        "'self'",
+        "data:"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "connect-src",
+      "fixed_sources": [
+        "'self'"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "media-src",
+      "fixed_sources": [
+        "'self'"
+      ],
+      "external_hosts": true
+    },
+    {
+      "name": "worker-src",
+      "fixed_sources": [
+        "'self'",
+        "blob:"
+      ],
+      "external_hosts": false
+    }
+  ],
+  "external_hosts": {
+    "origins_only": true,
+    "https": true,
+    "http_only_on_loopback": true,
+    "invalid_entries_contribute_nothing": true,
+    "repeats_do_not_count": true,
+    "max_unique_origins": 64,
+    "overflow": "When more than 64 unique valid origins are declared, the served policy is the one with no external hosts, and the handler logs that warning once.",
+    "malformed_manifest": "A manifest that does not decode as a list of origin strings grants no external origins."
+  }
+}

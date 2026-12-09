@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "checksum": "sha256:7f81d39dc42a37cb620b6a2a7d4d640bbc7a2ec282c76bd4ae9c0580239c6398",
+  "files": {
+    "hosted-app-kit.json": "sha256:2cce81476ea516406cc5780f52e719b2387f6d0943565e03bb215f09ed8ffb54",
+    "hosted-app-page-policy.json": "sha256:4f75c6da077a46113ff997f612e5be643315dcbc349c54831006b9a8f80d0b8f",
+    "llms-section.txt": "sha256:7447ce83cd34b8d216c7b1c943a01424429900c041b3c5a9418521a7cbf19bac",
+    "recipes.json": "sha256:780be3a49441bee0d62f1198987e3dde7adfd8c61ccba069f66f7d42e49c9f0d",
+    "recipes/author-artifact/v2/recipe.md": "sha256:e742186f5d237cb3b6684c62b3ae39f2c1cdd9cdf7f253f04e42c8d4fe3c56f2",
+    "recipes/author-request/v2/recipe.md": "sha256:07aafa280ec613a02dcc399267447a9be2965ccac908f3a0309185349f32b1be",
+    "recipes/build-app/v1/recipe.md": "sha256:e12ec241eff7ccf00d5585cb9d955c98a2c4480760ed3057c6972f6bf562f3cb",
+    "recipes/connect-datasource/v1/recipe.md": "sha256:b0bdac1d2575e04fe3bd8b66dfe0d73981e8e405223216c566309e5db6f172fe",
+    "recipes/connect-service/v1/recipe.md": "sha256:07fbeef1821ca1bc5d690bfb3aa205512be0a86d2c9c1b385628b875479b1850",
+    "recipes/create-access-point/v1/recipe.md": "sha256:8aa63bca54280a963a019b173bba2969c1610f2d0304b99b0a9d734b6eb9f51f",
+    "recipes/declare-shape/v2/recipe.md": "sha256:1a84c19ee600d28f865f40477442a3eb92186975f53c130a3d9f637f4439a043",
+    "recipes/run-request/v2/recipe.md": "sha256:13b2a942f4e951a170d2cbac25cff4b3da12994679864201edebc577a0acb300",
+    "skills/author-artifact/v2/SKILL.md": "sha256:f18f2033e3d175ec72cb715e798558e898b129cf54132e4e70a76f320b97569a",
+    "skills/author-request/v2/SKILL.md": "sha256:145d62ac8f549c9311663bafb87050fe8ab1c07a3d9c01f418dbaf5d7483d5e8",
+    "skills/build-app/v1/SKILL.md": "sha256:473b233fe633b4893167a7817af416912ef4f822685451ffc73bf90343d6ca84",
+    "skills/connect-datasource/v1/SKILL.md": "sha256:ba773114d000b6b100f21e043b8a554c0d1e7060c606b15ea6cfb92b4f0e6d8e",
+    "skills/connect-service/v1/SKILL.md": "sha256:b064028162cce4319acb8a80a487629bb6469dde42faaa8f3afe287c73bf6bb5",
+    "skills/create-access-point/v1/SKILL.md": "sha256:ab761736bcae52d498fb11250b6cb1b90985cadb723faa724d5bba22b0faeacc",
+    "skills/declare-shape/v2/SKILL.md": "sha256:0e30ea62c22c5d0e3102d9238a061fa5c277522d8c1e2d8c0b1b7de3ffaab346",
+    "skills/run-request/v2/SKILL.md": "sha256:054d971e33da5bbaa5f9487ecf069db3aa8301e80791cf689059dcf04efb293a",
+    "tool-manifest.json": "sha256:ceaba9aa08de4655c99b50b787e91ec5ae396b672b410a571100052618428042"
+  }
+}

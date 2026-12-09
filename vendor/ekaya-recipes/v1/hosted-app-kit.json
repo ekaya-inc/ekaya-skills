@@ -1,0 +1,143 @@
+{
+  "format_version": 1,
+  "checksum": "sha256:13417ed5725af6a9e092b62779de29b2bda1b22b00be893b8f57106031384573",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "files": [
+        {
+          "path": "LICENSE",
+          "bytes": 11357,
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "content_type": "text/plain; charset=utf-8"
+        },
+        {
+          "path": "README.md",
+          "bytes": 3975,
+          "sha256": "f171513ae9b2ac5a11c6b8a91b9c73a48a2ff328e6a95a0eb2ac6cd7457e322d",
+          "content_type": "text/markdown"
+        },
+        {
+          "path": "ekaya-kit.css",
+          "bytes": 53325,
+          "sha256": "5b7873ce3c6752ae24802c05541fa4538de5442e490664718e31fc5ea0033810",
+          "content_type": "text/css"
+        },
+        {
+          "path": "ekaya-kit.js",
+          "bytes": 220639,
+          "sha256": "c29d96ed1a24d9c7480c7cc9a1cda3531a17d74df1b9a7f1de7aa879b2975716",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "fonts/OFL.txt",
+          "bytes": 4599,
+          "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+          "content_type": "text/plain"
+        },
+        {
+          "path": "fonts/atkinson-hyperlegible-next-latin-ext.woff2",
+          "bytes": 19092,
+          "sha256": "7dae0c6c66af1aec82e096186aeb1f0e6fa36ab8061ed65422f2b7daf4dd93f3",
+          "content_type": "font/woff2"
+        },
+        {
+          "path": "fonts/atkinson-hyperlegible-next-latin.woff2",
+          "bytes": 33996,
+          "sha256": "18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf",
+          "content_type": "font/woff2"
+        },
+        {
+          "path": "src/calendar.css",
+          "bytes": 10554,
+          "sha256": "11fd3d8f4094e800d91b9c8e8d6c15a16e4430eab9eab6736c182a3c87384fb1",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/calendar.js",
+          "bytes": 43921,
+          "sha256": "bd487b8c37d2c1add4e5d4c98ff65e752dad4139c2866191386120873b9bfe65",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "src/cohorts.css",
+          "bytes": 5001,
+          "sha256": "dbef7228cc983862a04b943aa7ccf9e850304e4c5f4e7817ac47f2b739e5dd7f",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/cohorts.js",
+          "bytes": 29236,
+          "sha256": "7e59913ab8f64c53d5439d73509d3500967798294fcfd180b1ba73fd28338c37",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "src/core.css",
+          "bytes": 19957,
+          "sha256": "d4d68d783c55d12072af873863ce49501802582fb5c79049075126a016575d2a",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/core.js",
+          "bytes": 36917,
+          "sha256": "5120ab6b8230dbe0144199fdf2a37f278e44c127c805deccb9b0960ecdc1becf",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "src/flow.css",
+          "bytes": 1786,
+          "sha256": "933ff1c2221b5004320f8fe2afce4dc91f2fed26f647ff5a8b72bf45047b8d5f",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/flow.js",
+          "bytes": 25155,
+          "sha256": "e6b813ca3d707952cc35e6dee538e1afa3baa2eae445266d0fdd25ea79c1695a",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "src/kanban.css",
+          "bytes": 7088,
+          "sha256": "58bd46436254168b9cf36195e8e5fea548ec356f2f199dfaacd704fac65a50fb",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/kanban.js",
+          "bytes": 37184,
+          "sha256": "92b013568b7dc7575ea23178fd3eddf79cd0abc59f959e3a14ce7dd3f54f2113",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "src/scorecard.css",
+          "bytes": 8766,
+          "sha256": "25173d15cc855ae91993c25d22c032a85c2646cc28b84f998d23882e57c771f9",
+          "content_type": "text/css"
+        },
+        {
+          "path": "src/scorecard.js",
+          "bytes": 48054,
+          "sha256": "5ac7eaf9d8252b83e04600bb6aa4242ad0cca328614495c1c0c78c87bae7ef54",
+          "content_type": "text/javascript"
+        },
+        {
+          "path": "vendor/echarts-LICENSE.txt",
+          "bytes": 11990,
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
+          "content_type": "text/plain"
+        },
+        {
+          "path": "vendor/echarts-NOTICE.txt",
+          "bytes": 168,
+          "sha256": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016",
+          "content_type": "text/plain"
+        },
+        {
+          "path": "vendor/echarts.min.js",
+          "bytes": 1121883,
+          "sha256": "b66b25aeb4df84e33199dc21694014d336d222cbd9deb0e5a7c14bd6aa0d0fd0",
+          "content_type": "text/javascript"
+        }
+      ]
+    }
+  ]
+}

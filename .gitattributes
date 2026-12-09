@@ -1,1 +1,3 @@
 /kit/** -text
+/vendor/ekaya-recipes/** -text
+/plugins/ekaya/skills/building-apps/references/build-app-recipe.md -text

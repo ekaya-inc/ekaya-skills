@@ -55,7 +55,7 @@ test("package: vendored recipe files match Engine's published checksums", () => 
 // API fields and kit error kinds used in shared docs, outside a pattern's assets.
 const nonToolNames = {
   [`${plugin}/skills/building-apps/SKILL.md`]: new Set([
-    "application_id", "max_affected_rows", // Tool parameters.
+    "application_id", "max_affected_rows", "strict_recording", // Tool parameters.
     "__", // Client tool-name separator.
   ]),
   [`${plugin}/skills/building-apps/references/platform.md`]: new Set([
@@ -294,6 +294,16 @@ test("package: the first publication uses the Application opened at the start", 
   const publish = body.split(/^### Write the page, publish it, and share it\n/m)[1]?.split(/^## /m)[0];
   assert.ok(publish, "building-apps has a publication section");
   assert.match(publish, /\bfirst publication\b[^.]+\bApplication\b[^.]+\bOpen the Application\b[^.]+`application_id`/);
+});
+
+test("package: the publication section names the publishing tools", () => {
+  const { body } = frontmatter(`${plugin}/skills/building-apps/SKILL.md`);
+  const publish = body.split(/^### Write the page, publish it, and share it\n/m)[1]?.split(/^## /m)[0];
+  assert.ok(publish, "building-apps has a publication section");
+  for (const tool of ["`describe_hosted_app_publishing`", "`publish_app_version`", "`set_app_access`"]) {
+    assert.ok(publish.includes(tool), `the publication section names ${tool}`);
+  }
+  assert.match(publish, /`strict_recording`[^.]*`true`/);
 });
 
 test("package: the plugin folder holds only what every directory accepts", () => {

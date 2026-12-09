@@ -51,16 +51,18 @@ action.
 
 ### Write the page, publish it, and share it
 
-Copy the pattern's `index.html` and change the words to the person's. Fill each `{{request:<key>}}` with its Request
-id and `{{kit}}` with the kit base from `references/kit.md`.
+Read `describe_hosted_app_publishing` before writing the page. Copy the pattern's `index.html` and change the words
+to the person's. Fill each `{{request:<key>}}` with its Request id and `{{kit}}` with the kit base from
+`references/kit.md`.
 
-The Request ids the page calls are the ones you fill into its `{{request:<key>}}` placeholders. The pattern's other
-Requests are for you to run as needed.
+Publish with `publish_app_version`, setting `strict_recording` to `true`. The Request ids the page calls are the ones
+you fill into its `{{request:<key>}}` placeholders; declare those. The pattern's other Requests are for you to run as
+needed.
 
 On the first publication, pass the Application from **Open the Application** as `application_id`.
 
-Give the person the app's address. Before sharing, explain what the Role will be able to read and change, and let
-the person decide whether to share it.
+Give the person the app's address. Before sharing it with `set_app_access`, explain what the Role will be able to
+read and change, and let the person decide whether to share it.
 
 ## Rules every app keeps
 

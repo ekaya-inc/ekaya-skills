@@ -14,7 +14,7 @@ import { dirname, join, normalize, extname, resolve } from "node:path";
 import { statements, fill, psql, loadRequests, execute } from "./lib/sql.mjs";
 import { KIT_BASE, KIT_PREFIX } from "./build-kit.mjs";
 import { loadKit } from "./lib/kit.mjs";
-import { csp } from "./lib/csp.mjs";
+import { csp } from "./lib/page-policy.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Where a pattern skill keeps its schema.sql, requests.json and index.html. */

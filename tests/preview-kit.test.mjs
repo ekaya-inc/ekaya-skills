@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { KIT_BASE } from "../scripts/build-kit.mjs";
-import { csp } from "../scripts/lib/csp.mjs";
+import { csp } from "../scripts/lib/page-policy.mjs";
 import { PROJECT_ID, serve } from "../scripts/preview.mjs";
 
 function fetchPath(port, path, method = "GET") {

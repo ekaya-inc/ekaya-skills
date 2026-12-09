@@ -6,8 +6,8 @@ license: Apache-2.0
 
 # Retention cohorts
 
-**REQUIRED:** follow `building-apps` for the build order and rules. This skill supplies the tables, the Requests
-and the page for its steps 4 to 6.
+**REQUIRED:** follow `building-apps` for the build order and rules. Use this pattern's assets in
+**Store data and author Requests** and **Write the page, publish it, and share it**.
 
 ## What the person gets
 

@@ -32,8 +32,11 @@ description before calling it. If no Ekaya tool is available, tell the person to
 
 ### Open the Application
 
-Building needs a Project Administrator. Check the person's Role from the Project response in the recipe. If they
-lack that Role, say so and stop. Use the person's own words for the Application outcome.
+Building needs a Project Administrator. The answer from `describe_project` shows whether the person is an
+Administrator. If they lack that Role, say so and stop.
+
+If `describe_project` lists an Application for this app, open it with `describe_application` and follow its next
+action. Use `create_application` only when none matches, with the outcome in the person's own words.
 
 ### Store data and author Requests
 
@@ -49,6 +52,9 @@ lack that Role, say so and stop. Use the person's own words for the Application 
 
 Copy the pattern's `index.html` and change the words to the person's. Fill each `{{request:<key>}}` with its Request
 id and `{{kit}}` with the kit base from `references/kit.md`.
+
+The Request ids the page calls are the ones you fill into its `{{request:<key>}}` placeholders. The pattern's other
+Requests are for you to run as needed.
 
 On the first publication, pass the Application from **Open the Application** as `application_id`.
 

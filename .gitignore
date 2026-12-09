@@ -2,3 +2,7 @@
 .plans/
 
 .DS_Store
+
+# MCP Test Servers
+.mcp.json
+

@@ -93,9 +93,13 @@ function checkSample(value, type, schema, where) {
       assert.ok(isString && isCalendarDate(value), `${where}: expected a calendar date (YYYY-MM-DD)`);
       break;
     case "timestamp":
+      assert.ok(isString && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(value) &&
+        isCalendarDate(value.slice(0, 10)), `${where}: expected a local timestamp (YYYY-MM-DDTHH:mm:ss[.fraction])`);
+      break;
     case "timestamptz":
-      assert.ok(isString && isCalendarDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value)),
-        `${where}: expected a parseable timestamp starting with a calendar date (YYYY-MM-DD)`);
+      assert.ok(isString && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+        isCalendarDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value)),
+        `${where}: expected an RFC 3339 timestamp with a zone (Z or ±HH:mm)`);
       break;
     case "integer":
       assert.ok(Number.isInteger(value), `${where}: expected an integer`);

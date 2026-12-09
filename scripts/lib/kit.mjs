@@ -34,7 +34,13 @@ export function loadKit() {
       if (!manifestOnly.delete(entry.path)) throw new Error(`Unexpected manifest-only kit path: ${localPath}`);
       continue;
     }
-    const bytes = readFileSync(join(root, localPath));
+    let bytes;
+    try {
+      bytes = readFileSync(join(root, localPath));
+    } catch (error) {
+      if (error.code === "ENOENT") throw new Error(`${localPath} is missing from the working tree`);
+      throw error;
+    }
     if (bytes.length !== entry.bytes) throw new Error(`${localPath} byte length differs from the kit manifest`);
     const hash = createHash("sha256").update(bytes).digest("hex");
     if (hash !== entry.sha256) throw new Error(`${localPath} sha256 differs from the kit manifest`);

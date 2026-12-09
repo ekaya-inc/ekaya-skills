@@ -134,7 +134,7 @@ test("kit: a file removed from the index is rejected even when it is still on di
 test("kit: a tracked file removed from disk is rejected", async (t) => {
   const { dir, loadKit } = await kitCheckout(t);
   rmSync(join(dir, "kit/ekaya-kit.js"));
-  assert.throws(loadKit, /kit\/ekaya-kit\.js/);
+  assert.throws(loadKit, { message: "kit/ekaya-kit.js is missing from the working tree" });
 });
 
 test("kit: manifest-only paths must be LICENSE and README.md", async (t) => {
